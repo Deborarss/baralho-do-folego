@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Um baralho para reduzir o cigarro: toda manhã você tira uma carta que define o limite do dia.">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Baralho do Fôlego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Young+Serif&display=swap">
+<style>
+:root{
+  /* Layout: app de coluna única (máx. 560px). A mesa de feltro abre cada aba; abas fixas no rodapé. */
+  --bg:#EDF1EE; --surface:#FFFFFF; --surface-2:#E2E8E3; --fg:#13201A; --muted:#55665D; --line:#CBD5CE;
+  --felt:#1F5C48; --felt-deep:#113A2E; --felt-ink:#ECF5F0; --felt-muted:#A9C8B8; --felt-line:rgba(236,245,240,.16);
+  --gold:#8F610E; --gold-bright:#D4A445; --gold-soft:#F3E5C3; --gold-ink:#3A2804;
+  --btn-gold:#DCA947; --btn-gold-ink:#2A1B02;
+  --ok:#2A7849; --ok-soft:#D9EEE0; --bad:#B02F38; --bad-soft:#F6DCDD; --warn:#9E620C; --warn-soft:#F5E6CC;
+  --card:#FCFBF6; --card-ink:#1B1B1B; --card-red:#BC2D37; --card-gold:#9A6B10; --card-edge:#D6D0C1;
+  --shadow:0 1px 2px rgba(12,32,22,.07), 0 8px 22px rgba(12,32,22,.08);
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-card:'Young Serif',Georgia,'Times New Roman',serif;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1310; --surface:#141E1A; --surface-2:#1B2823; --fg:#E2EBE5; --muted:#97AAA0; --line:#2A3A33;
+    --felt:#195240; --felt-deep:#0A271E; --felt-ink:#ECF5F0; --felt-muted:#9CBDAD; --felt-line:rgba(236,245,240,.14);
+    --gold:#E2B456; --gold-bright:#E9C06A; --gold-soft:#372B12; --gold-ink:#F5E2B3;
+    --btn-gold:#E2B456; --btn-gold-ink:#241702;
+    --ok:#5DC48B; --ok-soft:#15321F; --bad:#EF7880; --bad-soft:#3B1C1F; --warn:#E5A84D; --warn-soft:#3A2C14;
+    --card:#F2EFE4; --card-edge:#B9B2A1;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1310; --surface:#141E1A; --surface-2:#1B2823; --fg:#E2EBE5; --muted:#97AAA0; --line:#2A3A33;
+  --felt:#195240; --felt-deep:#0A271E; --felt-ink:#ECF5F0; --felt-muted:#9CBDAD; --felt-line:rgba(236,245,240,.14);
+  --gold:#E2B456; --gold-bright:#E9C06A; --gold-soft:#372B12; --gold-ink:#F5E2B3;
+  --btn-gold:#E2B456; --btn-gold-ink:#241702;
+  --ok:#5DC48B; --ok-soft:#15321F; --bad:#EF7880; --bad-soft:#3B1C1F; --warn:#E5A84D; --warn-soft:#3A2C14;
+  --card:#F2EFE4; --card-edge:#B9B2A1;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--fg); font-family:var(--f-body); font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased}
+button,input,select{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-bright); outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display); line-height:1.15; margin:0; text-wrap:balance; letter-spacing:-.01em}
+h1{font-size:1.7rem; font-weight:800}
+h2{font-size:1.3rem; font-weight:700}
+h3{font-size:1.05rem; font-weight:700}
+p{margin:0}
+ul{margin:0; padding:0; list-style:none}
+.num{font-variant-numeric:tabular-nums}
+
+.shell{max-width:560px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:10px calc(96px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:14px}
+.topo{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:46px}
+.marca{font-family:var(--f-display); font-weight:800; font-size:1.12rem; display:flex; align-items:center; gap:8px; letter-spacing:-.01em}
+.marca svg{flex:none}
+.fichas{display:inline-flex; align-items:center; gap:8px; background:var(--gold-soft); color:var(--gold-ink); padding:6px 13px 6px 8px; border-radius:999px; font-weight:700; border:0; font-variant-numeric:tabular-nums}
+.ficha{width:18px; height:18px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #F2D489, #B07E1E 70%); box-shadow:inset 0 0 0 2px rgba(255,255,255,.4), 0 0 0 1px rgba(90,60,5,.35); flex:none; display:inline-block}
+.ficha.grande{width:34px; height:34px}
+
+#view{display:flex; flex-direction:column; gap:14px}
+.bloco{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:10px; min-width:0}
+.bloco-topo{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.rotulo{font-size:.72rem; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:600}
+.rotulo.claro{color:var(--felt-muted)}
+.sub{color:var(--muted); font-size:.9rem}
+.pill{display:inline-flex; align-items:center; gap:6px; font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--surface-2); color:var(--fg); white-space:nowrap}
+.pill.ok{background:var(--ok-soft); color:var(--ok)}
+.pill.fora{background:var(--bad-soft); color:var(--bad)}
+.pill.aberto{background:var(--warn-soft); color:var(--warn)}
+.vazio{color:var(--muted); font-size:.92rem}
+
+/* botões */
+.btn{border:0; border-radius:12px; padding:12px 14px; font-weight:700; font-size:.97rem; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; text-align:center; line-height:1.2; transition:transform .12s ease, filter .12s ease}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn-carta{background:var(--card); color:var(--card-ink); box-shadow:0 1px 0 var(--card-edge)}
+.btn-ouro{background:var(--btn-gold); color:var(--btn-gold-ink)}
+.btn-linha{background:transparent; border:1.5px solid var(--line); color:var(--fg)}
+.btn-prim{background:var(--fg); color:var(--bg)}
+.btn-feltro{background:var(--felt); color:var(--felt-ink)}
+.btn.grande{min-height:54px; font-size:1.04rem; width:100%}
+.ganho{font-size:.8rem; font-weight:700; opacity:.8}
+.link{background:none; border:0; color:inherit; text-decoration:underline; text-underline-offset:3px; padding:6px 4px; font-size:.88rem; opacity:.85; align-self:center}
+.x{background:none; border:0; font-size:1.6rem; line-height:1; width:40px; height:40px; border-radius:50%; color:var(--muted); display:grid; place-items:center}
+.x:hover{background:var(--surface-2)}
+.x.pequeno{width:32px; height:32px; font-size:1.25rem}
+.linha-btns{display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px}
+.col-btns{display:flex; flex-direction:column; gap:8px}
+
+/* mesa de feltro */
+.mesa{position:relative; border-radius:22px; background:radial-gradient(130% 100% at 50% 0%, var(--felt) 0%, var(--felt-deep) 100%); color:var(--felt-ink); padding:18px; display:flex; flex-direction:column; gap:16px; box-shadow:inset 0 0 0 1px var(--felt-line), var(--shadow); overflow:hidden; isolation:isolate; min-width:0}
+.mesa::before{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.2; mix-blend-mode:overlay; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mesa-topo{display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap}
+.mesa-data{font-family:var(--f-display); font-weight:700; font-size:1.02rem}
+.mesa-grid{display:grid; grid-template-columns:auto minmax(0,1fr); gap:18px; align-items:center}
+.placar{min-width:0; display:flex; flex-direction:column; gap:7px}
+.placar-num{font-family:var(--f-display); font-weight:800; font-size:3.3rem; line-height:.95; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.placar-num small{font-size:1.35rem; font-weight:600; color:var(--felt-muted); margin-left:6px; letter-spacing:0}
+.placar-num.pulsa{animation:pulsa .35s ease}
+@keyframes pulsa{50%{transform:scale(1.08)}}
+.placar-txt{color:var(--felt-muted); font-size:.9rem}
+.selo{display:inline-flex; align-items:center; gap:6px; font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.1); width:fit-content; max-width:100%}
+.selo.alto{background:rgba(239,120,128,.25)}
+.selo::before{content:""; width:7px; height:7px; border-radius:50%; background:#7FD6A5; flex:none}
+.selo.alto::before{background:#F59AA0}
+.pips{display:flex; flex-wrap:wrap; gap:5px}
+.pip{width:10px; height:10px; border-radius:50%; border:1.5px solid var(--felt-muted); opacity:.7}
+.pip.on{background:var(--felt-ink); border-color:var(--felt-ink); opacity:1}
+.pip.over{background:#F0767E; border-color:#F0767E; opacity:1}
+.mesa-acoes{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.mesa-rodape{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
+.mesa .link{opacity:.8; padding:4px}
+.escolha{background:rgba(0,0,0,.22); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px}
+.mesa-espera{display:grid; grid-template-columns:auto minmax(0,1fr); gap:22px; align-items:center}
+.espera-txt{display:flex; flex-direction:column; gap:10px; align-items:flex-start; min-width:0}
+
+/* cartas */
+.carta{--w:140px; width:var(--w); aspect-ratio:5/7; background:var(--card); color:var(--card-ink); border-radius:calc(var(--w)*.075); box-shadow:0 1px 0 var(--card-edge), 0 10px 24px rgba(0,0,0,.28); position:relative; font-family:var(--f-card); display:grid; place-items:center; flex:none}
+.carta.vermelha{color:var(--card-red)}
+.carta.coringa{color:var(--card-gold)}
+.c-canto{position:absolute; display:flex; flex-direction:column; align-items:center; line-height:1; font-size:calc(var(--w)*.135)}
+.c-canto span+span{font-size:.82em; margin-top:2px}
+.c-canto.tl{top:6%; left:7%}
+.c-canto.br{bottom:6%; right:7%; transform:rotate(180deg)}
+.c-centro{text-align:center; display:flex; flex-direction:column; align-items:center}
+.c-val{font-size:calc(var(--w)*.4); line-height:1; font-variant-numeric:tabular-nums}
+.c-fig{font-size:calc(var(--w)*.36); line-height:1}
+.c-sub{font-family:var(--f-body); font-size:max(9px, calc(var(--w)*.068)); text-transform:uppercase; letter-spacing:.08em; opacity:.72; margin-top:5px; font-weight:600}
+.c-mini{font-size:calc(var(--w)*.16); line-height:1; margin-top:4px; font-variant-numeric:tabular-nums}
+.c-svg{width:calc(var(--w)*.42); height:auto}
+.carta.verso{background-color:var(--felt-deep); background-image:repeating-linear-gradient(45deg, rgba(233,192,106,.42) 0 1.5px, transparent 1.5px 9px), repeating-linear-gradient(-45deg, rgba(233,192,106,.42) 0 1.5px, transparent 1.5px 9px); border:calc(var(--w)*.045) solid var(--card)}
+.carta.cinza{filter:grayscale(1); opacity:.55}
+.carta-hoje{--w:clamp(104px, 31vw, 148px)}
+.carta-s{--w:58px}
+.carta-s .c-canto{font-size:11px}
+.carta-s .c-val{font-size:22px}
+.carta-s .c-fig{font-size:20px}
+.carta-s .c-svg{width:22px}
+.mini{display:inline-flex; flex-direction:column; align-items:center; justify-content:center; width:30px; height:42px; border-radius:5px; background:var(--card); color:var(--card-ink); font-family:var(--f-card); font-size:.78rem; line-height:1.05; box-shadow:0 0 0 1px var(--card-edge); flex:none}
+.mini.vermelha{color:var(--card-red)}
+.mini.coringa{color:var(--card-gold)}
+
+.pilha{--w:110px; position:relative; width:var(--w); aspect-ratio:5/7; flex:none}
+.pilha .carta{position:absolute; inset:0; width:100%}
+.pilha .carta:nth-child(1){transform:rotate(-7deg) translate(-7px,3px)}
+.pilha .carta:nth-child(2){transform:rotate(5deg) translate(6px,0)}
+.pilha .carta:nth-child(3){transform:rotate(-1deg)}
+.pilha.embaralha .carta:nth-child(1){animation:emb1 .42s ease-in-out 2}
+.pilha.embaralha .carta:nth-child(2){animation:emb2 .42s ease-in-out 2}
+.pilha.embaralha .carta:nth-child(3){animation:emb3 .42s ease-in-out 2}
+@keyframes emb1{50%{transform:translateX(-52px) rotate(-16deg)}}
+@keyframes emb2{50%{transform:translateX(52px) rotate(14deg)}}
+@keyframes emb3{50%{transform:translateY(-10px) rotate(2deg)}}
+
+.flip{--w:176px; width:var(--w); aspect-ratio:5/7; perspective:1000px}
+.flip-in{position:relative; width:100%; height:100%; transition:transform .75s cubic-bezier(.2,.75,.25,1); transform-style:preserve-3d}
+.flip.virada .flip-in{transform:rotateY(180deg)}
+.flip .face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden}
+.flip .face .carta{width:100%}
+.flip .face.frente{transform:rotateY(180deg)}
+
+/* abas */
+.tabs{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom,0px); padding-left:max(6px, env(safe-area-inset-left,0px)); padding-right:max(6px, env(safe-area-inset-right,0px))}
+.tabs-in{max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr)}
+.tabs button{background:none; border:0; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 0 10px; font-size:.72rem; font-weight:600; color:var(--muted); position:relative}
+.tabs button[aria-current="page"]{color:var(--fg)}
+.tabs button[aria-current="page"]::before{content:""; position:absolute; top:0; left:28%; right:28%; height:3px; border-radius:0 0 3px 3px; background:var(--felt)}
+.tabs svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+
+/* sobreposições */
+.overlay{position:fixed; inset:0; z-index:40; background:var(--bg); overflow-y:auto; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+.overlay.dialogo{background:rgba(4,14,9,.6); display:grid; place-items:center; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:16px}
+.ov-in{max-width:520px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:12px 36px; display:flex; flex-direction:column; gap:16px}
+.dialogo .ov-in{background:var(--surface); border-radius:18px; padding:20px; width:100%; max-width:420px; box-shadow:var(--shadow)}
+.rit-topo{display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px}
+.passos{display:flex; gap:5px}
+.passos i{width:22px; height:4px; border-radius:2px; background:var(--line)}
+.passos i.feito{background:var(--felt)}
+.rit-carta{display:flex; align-items:center; gap:12px}
+.campo{display:flex; flex-direction:column; gap:6px; min-width:0}
+.campo input,.campo select{background:var(--surface); border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; min-height:44px; width:100%}
+.campo input:focus,.campo select:focus{border-color:var(--felt); outline:none}
+.stepper{display:grid; grid-template-columns:56px 1fr 56px; gap:10px; align-items:center}
+.stepper output{font-family:var(--f-display); font-weight:800; font-size:2.4rem; text-align:center; line-height:1}
+.stepper .btn{font-size:1.5rem; padding:0}
+.tela-in{display:flex; align-items:center; gap:8px}
+.tela-in input{width:84px}
+.seg{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.seg-b{border:1.5px solid var(--line); background:var(--surface); border-radius:10px; min-height:44px; font-weight:600}
+.seg-b[aria-pressed="true"]{background:var(--felt); color:var(--felt-ink); border-color:var(--felt)}
+.extrato{display:flex; flex-direction:column; border-top:1px solid var(--line)}
+.extrato li{display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)}
+.extrato b{color:var(--gold); white-space:nowrap}
+.extrato-total{display:flex; justify-content:space-between; align-items:baseline; font-family:var(--f-display); font-weight:800; font-size:1.3rem}
+.extrato-total b{color:var(--gold)}
+.humor{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
+.humor-b{border:1.5px solid var(--line); background:var(--surface); border-radius:12px; padding:12px 4px; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.78rem; font-weight:600; line-height:1.15; text-align:center; min-height:88px}
+.humor-b:hover{border-color:var(--felt)}
+.humor-n{font-family:var(--f-display); font-weight:800; font-size:1.5rem}
+.palco{display:flex; justify-content:center; padding:18px 0 8px; position:relative; min-height:200px; align-items:center}
+.explica{font-size:1rem}
+.aviso{background:var(--warn-soft); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:.9rem; font-weight:500}
+
+/* respiração */
+.respira{position:relative; width:min(230px, 70vw); aspect-ratio:1; margin:6px auto; display:grid; place-items:center}
+.bola{position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 40% 35%, var(--felt), var(--felt-deep)); transform:scale(.55); animation:respirar 12s ease-in-out infinite; box-shadow:0 0 0 10px color-mix(in srgb, var(--felt) 18%, transparent)}
+@keyframes respirar{0%{transform:scale(.55)}33.3%{transform:scale(1)}50%{transform:scale(1)}100%{transform:scale(.55)}}
+.fase{position:relative; color:var(--felt-ink); font-family:var(--f-display); font-weight:700; font-size:1.2rem}
+.v-tempo{font-family:var(--f-display); font-weight:800; font-size:2.6rem; text-align:center; line-height:1}
+.dica{text-align:center; min-height:3em; color:var(--muted)}
+
+/* queima */
+.queima-palco{display:flex; gap:14px; justify-content:center; padding:24px 0 10px; position:relative; min-height:190px}
+.queima-palco .carta{--w:112px}
+.queimando{animation:queimar 2.4s ease-in .5s forwards}
+@keyframes queimar{0%{filter:none}25%{filter:sepia(1) saturate(4) hue-rotate(-25deg) brightness(1.05); box-shadow:0 0 0 2px #F6A03C, 0 0 36px 10px rgba(246,130,40,.75)}60%{filter:grayscale(1) brightness(.55); transform:translateY(-4px) rotate(-2deg) scale(.97); opacity:.8}100%{filter:grayscale(1) brightness(.45) blur(1px); transform:translateY(-8px) rotate(-4deg) scale(.92); opacity:.35}}
+.revela{opacity:0; animation:aparecer .4s ease 1s forwards}
+.brasa{position:absolute; width:6px; height:6px; border-radius:50%; background:#F7A440; bottom:28%; opacity:0; animation:subir 1.9s ease-out forwards}
+@keyframes subir{0%{opacity:0; transform:translate(0,0)}15%{opacity:1}100%{opacity:0; transform:translate(var(--dx), -150px)}}
+.depois{opacity:0; animation:aparecer .6s ease 2.7s forwards}
+@keyframes aparecer{to{opacity:1}}
+
+/* resumo, baralho, histórico */
+.resumo{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px}
+.stat{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:4px; min-width:0}
+.stat b{font-family:var(--f-display); font-size:1.12rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stats4{grid-template-columns:repeat(2, minmax(0,1fr))}
+.valores{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px 6px; justify-items:center}
+.especiais{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; justify-items:center; text-align:center}
+.especiais figure{margin:0; display:flex; flex-direction:column; align-items:center; gap:6px}
+.especiais figcaption{font-size:.74rem; color:var(--felt-muted); line-height:1.25}
+.semana{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; text-align:center}
+.semana span{font-size:.72rem; color:var(--muted); font-weight:600}
+.bolinha{width:26px; height:26px; border-radius:50%; margin:4px auto 0; border:2px dashed var(--line); display:grid; place-items:center; font-size:.7rem; font-weight:700}
+.bolinha.ok{background:var(--ok); border:0; color:var(--surface)}
+.bolinha.fora{background:var(--bad); border:0; color:var(--surface)}
+.bolinha.aberto{border:2px solid var(--warn)}
+.bolinha.vazio{border-style:solid; opacity:.5}
+.cinzas{display:flex; flex-wrap:wrap; gap:10px}
+.cinzas figure{margin:0; display:flex; flex-direction:column; align-items:center; gap:4px}
+.cinzas figcaption{font-size:.72rem; color:var(--muted)}
+.trilho{height:10px; background:var(--surface-2); border-radius:999px; overflow:hidden}
+.trilho-in{height:100%; background:linear-gradient(90deg, var(--felt), var(--gold-bright)); border-radius:999px}
+.regras{display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 12px; align-items:start; margin:0}
+.regras dt{font-family:var(--f-card); font-size:1rem; min-width:2.6em}
+.regras dd{margin:0; font-size:.93rem}
+.grafico{width:100%; height:auto; display:block}
+.grafico text{fill:var(--muted); font-size:10px; font-family:var(--f-body)}
+.dias-lista{display:flex; flex-direction:column}
+.dia-l{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line)}
+.dia-l:last-child{border-bottom:0}
+.dia-d{display:block; font-size:.78rem; color:var(--muted); text-transform:capitalize}
+.dia-f{min-width:0; display:flex; flex-direction:column}
+.dia-f b{font-weight:700}
+.dia-f small{color:var(--muted); font-size:.78rem}
+.conquistas{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px}
+.conq{border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:2px; min-width:0}
+.conq b{font-size:.92rem}
+.conq span{font-size:.78rem; color:var(--muted)}
+.conq.tem{background:var(--gold-soft); border-color:transparent}
+.conq.tem b{color:var(--gold-ink)}
+.conq.tem span{color:var(--gold-ink); opacity:.8}
+.conq:not(.tem){opacity:.6}
+
+/* loja */
+.saldo{display:flex; align-items:center; gap:10px; font-family:var(--f-display)}
+.saldo b{font-size:2.6rem; font-weight:800; line-height:1}
+.grande-num{font-family:var(--f-display); font-weight:800; font-size:2rem; line-height:1.1}
+.premios{display:flex; flex-direction:column}
+.premio{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.premio:last-child{border-bottom:0}
+.premio-info{display:flex; flex-direction:column; min-width:0; flex:1 1 180px}
+.premio-acoes{display:flex; align-items:center; gap:6px}
+.premio-acoes .btn{min-height:40px; padding:8px 14px}
+.falta{font-size:.82rem; color:var(--muted); white-space:nowrap}
+.form-premio{display:grid; grid-template-columns:minmax(0,1fr) 110px; gap:10px; align-items:end}
+.form-premio .btn{grid-column:1 / -1}
+.compras li{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:.92rem}
+.compras li:last-child{border-bottom:0}
+
+/* ajustes e boas-vindas */
+.form-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; align-items:end}
+.mesa-espera .pilha{margin-left:10px}
+.form-grid .inteiro{grid-column:1 / -1}
+.ritmos{display:flex; flex-direction:column; gap:8px}
+.ritmo-op{display:flex; gap:10px; align-items:flex-start; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; cursor:pointer}
+.ritmo-op:has(input:checked){border-color:var(--felt); background:color-mix(in srgb, var(--felt) 8%, transparent)}
+.ritmo-op input{margin-top:4px; accent-color:var(--felt); width:auto; min-height:0; padding:0; flex:none}
+.ritmo-op span{display:flex; flex-direction:column; font-size:.9rem}
+.ritmo-op small{color:var(--muted)}
+.preview-vals{display:flex; flex-wrap:wrap; gap:6px}
+.preview-vals span{background:var(--card); color:var(--card-ink); font-family:var(--f-card); border-radius:6px; padding:4px 7px; font-size:.85rem; box-shadow:0 0 0 1px var(--card-edge)}
+.preview-vals span:nth-child(odd){color:var(--card-red)}
+.leque{display:flex; justify-content:center; padding:8px 0 2px}
+.leque .carta{--w:84px; margin:0 -14px}
+.leque .carta:nth-child(1){transform:rotate(-14deg) translateY(10px)}
+.leque .carta:nth-child(3){transform:rotate(14deg) translateY(10px)}
+.perigo{border-color:color-mix(in srgb, var(--bad) 40%, var(--line))}
+
+.toasts{position:fixed; left:0; right:0; bottom:calc(76px + env(safe-area-inset-bottom,0px)); z-index:60; display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
+.toast{background:var(--fg); color:var(--bg); padding:10px 16px; border-radius:12px; font-weight:600; font-size:.9rem; box-shadow:var(--shadow); max-width:420px; animation:entra .25s ease; transition:opacity .35s, transform .35s}
+.toast.ouro{background:var(--btn-gold); color:var(--btn-gold-ink)}
+.toast.sai{opacity:0; transform:translateY(8px)}
+@keyframes entra{from{opacity:0; transform:translateY(8px)}}
+.carregando{min-height:60vh; display:grid; place-items:center; text-align:center; gap:12px}
+
+@media (max-width:380px){
+  .placar-num{font-size:2.7rem}
+  .mesa{padding:14px}
+  .mesa-grid,.mesa-espera{gap:14px}
+  .humor-b{font-size:.7rem}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+  .bola{animation:none; transform:scale(.8)}
+  .depois,.revela{opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topo">
+    <div class="marca">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="6" width="13" height="18" rx="2.5" transform="rotate(-12 9.5 15)" style="fill:var(--felt)"/><rect x="11" y="3" width="13" height="18" rx="2.5" transform="rotate(8 17.5 12)" style="fill:var(--card);stroke:var(--card-edge)"/><path d="M17.6 9.6c-1-1.7-3.6-.8-2.8 1.2.4 1.1 2.8 2.8 2.8 2.8s2.4-1.7 2.8-2.8c.8-2-1.8-2.9-2.8-1.2z" style="fill:var(--card-red)"/></svg>
+      Baralho do Fôlego
+    </div>
+    <button class="fichas" data-act="tab" data-tab="loja" aria-label="Moedas, abrir a loja"><span class="ficha"></span><span id="coinVal" class="num">0</span></button>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" id="tabs" hidden aria-label="Seções">
+  <div class="tabs-in">
+    <button data-act="tab" data-tab="hoje"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 9.2c-.8-1.3-2.8-.6-2.2 1 .3.9 2.2 2.3 2.2 2.3s1.9-1.4 2.2-2.3c.6-1.6-1.4-2.3-2.2-1z"/></svg>Hoje</button>
+    <button data-act="tab" data-tab="baralho"><svg viewBox="0 0 24 24"><rect x="8" y="5" width="11" height="16" rx="2"/><path d="M5 17V5a2 2 0 0 1 2-2h8"/></svg>Baralho</button>
+    <button data-act="tab" data-tab="loja"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Loja</button>
+    <button data-act="tab" data-tab="historico"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg>Histórico</button>
+    <button data-act="tab" data-tab="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-label="Ritual"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return dkey(d); };
+const diffDays = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
+const clone = x => x == null ? x : JSON.parse(JSON.stringify(x));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const brl = v => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const int = v => Math.round(+v || 0).toLocaleString('pt-BR');
+const fmtMin = m => { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h${r ? pad(r) : ''}` : `${r} min`; };
+const hoje = () => dkey();
+const sortearDe = (arr, excluir) => { const p = arr.filter(x => x.id !== excluir); return p[Math.floor(Math.random() * p.length)]; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clampInt = (v, min, max, def) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
+const parsePreco = v => { const n = parseFloat(String(v).replace(/\s|R\$/g, '').replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : null; };
+const dataLonga = d => { const s = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+const dataCurta = k => parseKey(k).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
+const tempoDesde = ts => { const m = Math.floor((Date.now() - ts) / 60000); if (m < 1) return 'agora há pouco'; if (m < 60) return `há ${m} min`; const h = Math.floor(m / 60), r = m % 60; return `há ${h}h${r ? pad(r) : ''}`; };
+
+/* ---------- regras do jogo ---------- */
+const M = { dia: 20, sobra: 5, vontade: 5, vontadeCap: 12, missaoMin: 5, missaoFull: 20, tela: 15, regra: 10, rei: 150, dama: 100, coringa: 300, queima: 50, seq7: 70 };
+const SUITS = { H: { s: '♥', red: true, n: 'copas' }, D: { s: '♦', red: true, n: 'ouros' }, C: { s: '♣', red: false, n: 'paus' }, S: { s: '♠', red: false, n: 'espadas' } };
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+const NOMES = { A: 'Ás', J: 'Valete', Q: 'Dama', K: 'Rei' };
+const RITMOS = { 1: 'Leve', 2: 'Médio', 3: 'Forte' };
+
+function fullDeck() { const d = []; for (const s of 'HDCS') { for (const r of RANKS) d.push(r + s); d.push('J' + s, 'Q' + s); } d.push('KH', 'X'); return d; } // 50 cartas
+function parseCard(id) { if (id === 'X') return { id, rank: 'X', suit: null, tipo: 'coringa' }; const suit = id.slice(-1), rank = id.slice(0, -1); return { id, rank, suit, tipo: rank === 'J' ? 'valete' : rank === 'Q' ? 'dama' : rank === 'K' ? 'rei' : 'num' }; }
+const rankNum = r => r === 'A' ? 1 : Number(r);
+const valorCarta = (rank, teto) => Math.max(0, teto - (10 - rankNum(rank)));
+const mediaBaralho = teto => { let s = 0; for (let r = 1; r <= 10; r++) s += Math.max(0, teto - 10 + r); return s / 10; };
+function descCarta(id) { const c = parseCard(id); if (c.tipo === 'coringa') return 'Coringa'; return `${NOMES[c.rank] || c.rank} de ${SUITS[c.suit].n}`; }
+
+const MISSOES = [
+  { id: 'cam10', t: 'Caminhar 10 minutos', min: '2 minutos de caminhada' },
+  { id: 'along', t: 'Alongar o corpo por 8 minutos', min: '2 minutos de alongamento' },
+  { id: 'danca', t: 'Dançar 3 músicas', min: 'dançar 1 música' },
+  { id: 'agach', t: '3 séries de 10 agachamentos', min: '10 agachamentos' },
+  { id: 'escada', t: 'Subir e descer escada por 5 minutos', min: 'subir um lance de escada' },
+  { id: 'cam20', t: 'Caminhada de 20 minutos', min: '2 minutos de caminhada' },
+  { id: 'yoga', t: '10 minutos de yoga', min: '2 minutos de respiração e alongamento' },
+  { id: 'polic', t: '3 séries de 15 polichinelos', min: '15 polichinelos' },
+  { id: 'sol', t: '15 minutos andando ao ar livre', min: '2 minutos lá fora' },
+  { id: 'prancha', t: 'Prancha: 3 vezes de 20 segundos', min: '1 prancha de 10 segundos' },
+];
+const REGRAS_CEL = [
+  { id: 'quarto', t: 'Celular fora do quarto na hora de dormir' },
+  { id: 'manha', t: 'Nada de rede social na primeira hora do dia' },
+  { id: 'refeicao', t: 'Refeições sem celular' },
+  { id: 'notif', t: 'Notificações de redes sociais desligadas hoje' },
+  { id: 'cinza', t: 'Tela em preto e branco depois das 21h' },
+  { id: 'cama', t: 'Sem celular na cama' },
+  { id: 'app', t: 'Tirar da tela inicial o app que mais te prende' },
+];
+const DICAS = ['Beba um copo de água gelada, devagar.', 'Levante e vá até a janela.', 'Ocupe as mãos: lave o rosto, aperte alguma coisa.', 'Mande mensagem para alguém de quem você gosta.', 'Mastigue algo crocante ou um chiclete.', 'A vontade sobe, bate no pico e desce. Você só precisa atravessar.', 'Olhe em volta e conte 5 coisas que você está vendo.', 'Solte os ombros. Eles subiram sem você perceber.', 'Faltam poucos minutos. Já deu certo até aqui.', 'Pensa no que você vai comprar com essas moedas.'];
+const HUMOR = [{ v: 1, t: 'Péssimo' }, { v: 2, t: 'Mal' }, { v: 3, t: 'Mais ou menos' }, { v: 4, t: 'Bem' }, { v: 5, t: 'Ótimo' }];
+const CONQ = [
+  { k: 'primeira', t: 'Primeira carta', d: 'Tirou a primeira carta' },
+  { k: 'dia1', t: 'Primeiro dia no limite', d: 'Fechou um dia dentro do limite' },
+  { k: 'seq3', t: 'Três seguidos', d: '3 dias seguidos no limite' },
+  { k: 'seq7', t: 'Semana firme', d: '7 dias seguidos no limite' },
+  { k: 'seq30', t: 'Mês de ferro', d: '30 dias seguidos no limite' },
+  { k: 'queima1', t: 'Primeira cinza', d: 'Queimou a primeira carta' },
+  { k: 'rei', t: 'Rei domado', d: 'Tirou o Rei e ficou abaixo da média' },
+  { k: 'dama', t: 'Dama vencida', d: 'Aceitou e cumpriu o desafio da Dama' },
+  { k: 'coringa', t: 'Dia zero', d: 'Aceitou o Coringa e passou o dia sem fumar' },
+  { k: 'vont10', t: 'Dez vontades vencidas', d: 'Segurou 10 vontades' },
+  { k: 'vont50', t: 'Cinquenta vontades', d: 'Segurou 50 vontades' },
+  { k: 'mov7', t: 'Corpo acordando', d: '7 missões de movimento' },
+  { k: 'mov30', t: 'Corpo em movimento', d: '30 missões de movimento' },
+  { k: 'eco100', t: 'R$ 100 no bolso', d: 'Economizou R$ 100' },
+  { k: 'eco500', t: 'R$ 500 no bolso', d: 'Economizou R$ 500' },
+  { k: 'loja1', t: 'Primeiro prêmio', d: 'Resgatou uma recompensa' },
+];
+const RECOMPENSAS_EXEMPLO = [
+  { id: 'r1', nome: 'Uma tarde só pra mim, sem culpa', preco: 400, exemplo: true },
+  { id: 'r2', nome: 'Pedir aquele delivery que eu adoro', preco: 600, exemplo: true },
+  { id: 'r3', nome: 'Comprar um livro', preco: 1200, exemplo: true },
+  { id: 'r4', nome: 'Um dia de autocuidado (massagem, spa)', preco: 2500, exemplo: true },
+];
+
+function estadoPadrao() {
+  return {
+    v: 1, setup: false,
+    config: { baseline: 40, precoMaco: 16.5, ritmo: 1, horasAcordado: 16, telaBase: 300 },
+    deck: { teto: 38, tetoInicial: 38, monte: [], cinzas: [] },
+    ciclo: { inicio: null, historico: [] },
+    tela: { meta: 270 },
+    moedas: 0, ganhas: 0, seq: 0, recorde: 0, diaAberto: null,
+    recompensas: RECOMPENSAS_EXEMPLO.map(r => ({ ...r })), compras: [], conquistas: {},
+    stats: { vontades: 0, missoes: 0, evitados: 0, economia: 0, queimas: 0, diasDentro: 0 },
+  };
+}
+function migrar(e) {
+  const d = estadoPadrao(); if (!e) return d;
+  return { ...d, ...e, config: { ...d.config, ...e.config }, deck: { ...d.deck, ...e.deck }, ciclo: { ...d.ciclo, ...e.ciclo }, tela: { ...d.tela, ...e.tela }, stats: { ...d.stats, ...e.stats }, conquistas: { ...(e.conquistas || {}) } };
+}
+
+/* ---------- armazenamento ---------- */
+const Store = {
+  mode: 'memoria', db: null, base: null, mem: { estado: null, dias: {} },
+  async init() {
+    try {
+      if (window.claude && typeof window.claude.use === 'function') {
+        const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+        if (db && user) { const id = await user.id(); if (id) { this.db = db; this.base = 'data/users/' + id; this.mode = 'conta'; return; } }
+      }
+    } catch (e) { console.warn(e); }
+    this.usarLocal();
+  },
+  usarLocal() { this.db = null; try { localStorage.setItem('bf:t', '1'); localStorage.removeItem('bf:t'); this.mode = 'local'; } catch (e) { this.mode = 'memoria'; } },
+  estadoRef() { return this.db.doc(this.base + '/estado'); },
+  diaRef(k) { return this.estadoRef().collection('dias').doc(k); },
+  async load() {
+    if (this.mode === 'conta') {
+      const est = await this.estadoRef().get();
+      const q = await this.estadoRef().collection('dias').orderBy('data', 'desc').limit(1000).get();
+      const dias = {}; q.docs.forEach(d => { const v = d.data(); if (v && v.data) dias[v.data] = clone(v); });
+      return { estado: est.exists ? clone(est.data()) : null, dias };
+    }
+    if (this.mode === 'local') {
+      let estado = null, dias = {};
+      try { estado = JSON.parse(localStorage.getItem('bf:estado') || 'null'); dias = JSON.parse(localStorage.getItem('bf:dias') || '{}') || {}; } catch (e) { }
+      return { estado, dias };
+    }
+    return clone(this.mem);
+  },
+  async write(kind, key, data) {
+    if (this.mode === 'conta') return kind === 'estado' ? this.estadoRef().set(data) : this.diaRef(key).set(data);
+    if (this.mode === 'local') {
+      if (kind === 'estado') localStorage.setItem('bf:estado', JSON.stringify(data));
+      else { let all = {}; try { all = JSON.parse(localStorage.getItem('bf:dias') || '{}') || {}; } catch (e) { } all[key] = data; localStorage.setItem('bf:dias', JSON.stringify(all)); }
+      return;
+    }
+    if (kind === 'estado') this.mem.estado = clone(data); else this.mem.dias[key] = clone(data);
+  },
+  async apagarTudo(chaves) {
+    if (this.mode === 'conta') { for (const k of chaves) { try { await this.diaRef(k).delete(); } catch (e) { } } await this.estadoRef().delete(); return; }
+    if (this.mode === 'local') { try { localStorage.removeItem('bf:estado'); localStorage.removeItem('bf:dias'); } catch (e) { } return; }
+    this.mem = { estado: null, dias: {} };
+  },
+};
+
+let ultimoAviso = 0;
+function avisoSalvar(e) {
+  if (Date.now() - ultimoAviso < 30000) return; ultimoAviso = Date.now();
+  const code = e && e.code;
+  if (code === 'quota_exceeded') toast('O espaço de dados encheu. Seus registros novos não estão sendo salvos.');
+  else if (code === 'invalid_argument') toast('Sem permissão para salvar aqui. Abra pelo seu próprio link do app.');
+  else toast('Não consegui salvar agora. Tento de novo na próxima ação.');
+}
+const Saver = {
+  pend: new Map(), timers: new Map(), busy: new Set(), falhou: new Map(),
+  queue(kind, key, data) {
+    const p = kind + ':' + key; this.pend.set(p, { kind, key, data: clone(data) });
+    clearTimeout(this.timers.get(p)); this.timers.set(p, setTimeout(() => { this.timers.delete(p); this.flush(p); }, 300));
+    this.retryFalhas();
+  },
+  async flush(p) {
+    if (this.busy.has(p)) return; this.busy.add(p);
+    try {
+      while (this.pend.has(p)) {
+        const it = this.pend.get(p); this.pend.delete(p);
+        try { await Store.write(it.kind, it.key, it.data); this.falhou.delete(p); }
+        catch (e) {
+          let err = e;
+          if (e && e.code === 'unavailable') { await sleep(700 + Math.random() * 900); try { await Store.write(it.kind, it.key, it.data); this.falhou.delete(p); continue; } catch (e2) { err = e2; } }
+          console.warn('salvar', err); if (!this.pend.has(p)) this.falhou.set(p, it); avisoSalvar(err);
+        }
+      }
+    } finally { this.busy.delete(p); }
+  },
+  retryFalhas() { for (const [p, it] of this.falhou) { if (!this.pend.has(p) && !this.busy.has(p) && !this.timers.has(p)) { this.falhou.delete(p); this.pend.set(p, it); this.flush(p); } } },
+  ocioso() { return !this.pend.size && !this.busy.size && !this.falhou.size && !this.timers.size; },
+  limpar() { for (const t of this.timers.values()) clearTimeout(t); this.timers.clear(); this.pend.clear(); this.falhou.clear(); },
+};
+const saveEstado = () => Saver.queue('estado', 'estado', S.estado);
+const saveDia = k => Saver.queue('dia', k, S.dias[k]);
+
+/* ---------- estado da tela ---------- */
+const S = { estado: null, dias: {}, tab: 'hoje', ritual: null, carregado: false, confirm: null, vontade: null, pulsa: false, ultimoPrecisa: null };
+const rec = () => { const k = S.estado && S.estado.diaAberto; return k ? S.dias[k] : null; };
+function precisaSortear() {
+  const e = S.estado; if (!e || !e.setup) return false;
+  if (!e.diaAberto || !S.dias[e.diaAberto]) return true;
+  const now = new Date();
+  return dkey(now) > e.diaAberto && now.getHours() >= 4;
+}
+function limiteVigente(r) { if (r.tipo === 'rei') return null; const d = r.desafio; if (d && d.aceito && r.fumados <= d.valor) return d.valor; return r.limiteBase; }
+function limiteDe(d) { if (d.tipo === 'rei') return null; if (d.fechado && d.resultado) return d.resultado.limiteFinal; return limiteVigente(d); }
+function ultimoFechado() { return Object.values(S.dias).filter(d => d.fechado && d.data < hoje()).sort((a, b) => a.data < b.data ? 1 : -1)[0] || null; }
+function addMoedas(n) { S.estado.moedas += n; S.estado.ganhas += n; }
+
+function ganhar(k) { const e = S.estado; if (e.conquistas[k]) return; e.conquistas[k] = hoje(); const c = CONQ.find(x => x.k === k); if (c) toast('Conquista: ' + c.t, 'ouro'); }
+function checarConquistas() {
+  const e = S.estado, s = e.stats;
+  const c = (k, cond) => { if (cond) ganhar(k); };
+  c('primeira', Object.keys(S.dias).length > 0); c('dia1', s.diasDentro >= 1); c('seq3', e.recorde >= 3); c('seq7', e.recorde >= 7); c('seq30', e.recorde >= 30);
+  c('queima1', s.queimas >= 1); c('vont10', s.vontades >= 10); c('vont50', s.vontades >= 50); c('mov7', s.missoes >= 7); c('mov30', s.missoes >= 30);
+  c('eco100', s.economia >= 100); c('eco500', s.economia >= 500); c('loja1', e.compras.length >= 1);
+}
+
+/* ---------- lógica do dia ---------- */
+function sortear() {
+  const e = S.estado; let reemb = false;
+  if (!e.deck.monte.length) { e.deck.monte = shuffle(fullDeck()); reemb = true; }
+  const id = e.deck.monte.pop(); const c = parseCard(id); const teto = e.deck.teto;
+  const media = mediaBaralho(teto), ref = Math.round(media), as = valorCarta('A', teto);
+  let limiteBase = null, desafio = null;
+  if (c.tipo === 'num') limiteBase = valorCarta(c.rank, teto);
+  else if (c.tipo === 'valete') { const ant = ultimoFechado(); const b = ant && ant.resultado && ant.resultado.limiteFinal != null ? ant.resultado.limiteFinal : ref; limiteBase = Math.max(0, Math.min(teto, b - 1)); }
+  else if (c.tipo === 'dama') { limiteBase = as; const v = Math.min(Math.floor(media / 2), as); if (v < as) desafio = { tipo: 'dama', valor: v, aceito: null }; }
+  else if (c.tipo === 'coringa') { limiteBase = as; if (as > 0) desafio = { tipo: 'coringa', valor: 0, aceito: null }; }
+  const k = hoje();
+  const r = {
+    data: k, carta: id, tipo: c.tipo, teto, mediaRef: ref, limiteBase, desafio, fumados: 0, horarios: [], vontades: 0,
+    humor: S.ritual ? S.ritual.humor : null,
+    missao: { id: sortearDe(MISSOES).id, status: 'pendente', trocou: false },
+    regraCel: { id: sortearDe(REGRAS_CEL).id, cumpriu: null },
+    telaMeta: e.tela.meta, telaMin: null, fechado: false, sorteadoEm: Date.now(),
+  };
+  S.dias[k] = r; e.diaAberto = k; if (!e.ciclo.inicio) e.ciclo.inicio = k;
+  checarConquistas(); saveDia(k); saveEstado();
+  return { r, reemb };
+}
+
+function fecharDia(r, aj) {
+  const e = S.estado, cfg = e.config;
+  r.fumados = aj.fumados; r.telaMin = aj.telaMin; if (r.regraCel) r.regraCel.cumpriu = aj.regraOk;
+  const f = r.fumados, linhas = []; let moedas = 0, dentro = false, limiteFinal = null;
+  if (r.tipo === 'rei') {
+    dentro = true;
+    if (f < r.mediaRef) { linhas.push([`Rei domado: ficou abaixo de ${r.mediaRef}`, M.rei]); moedas += M.rei; ganhar('rei'); }
+    linhas.push(['Dia do Rei conta para a sequência', M.dia]); moedas += M.dia;
+  } else {
+    const d = r.desafio;
+    if (d && d.aceito && f <= d.valor) {
+      dentro = true; limiteFinal = d.valor; const b = d.tipo === 'dama' ? M.dama : M.coringa;
+      linhas.push([d.tipo === 'dama' ? 'Desafio da Dama cumprido' : 'Dia zero cumprido', b]); moedas += b; ganhar(d.tipo);
+    } else {
+      limiteFinal = r.limiteBase; dentro = f <= r.limiteBase;
+      if (d && d.aceito) linhas.push([`O desafio não fechou, valeu o limite de ${r.limiteBase}`, 0]);
+    }
+    if (dentro) {
+      const sobra = limiteFinal - f; linhas.push(['Dentro do limite', M.dia]); moedas += M.dia;
+      if (sobra > 0) { linhas.push([`${sobra} ${sobra === 1 ? 'cigarro' : 'cigarros'} abaixo do limite`, sobra * M.sobra]); moedas += sobra * M.sobra; }
+    } else linhas.push([`Passou ${f - limiteFinal} do limite. Hoje é outra carta.`, 0]);
+  }
+  if (r.telaMin != null) {
+    const meta = r.telaMeta ?? e.tela.meta;
+    if (r.telaMin <= meta) { linhas.push([`Tela dentro da meta (${fmtMin(r.telaMin)})`, M.tela]); moedas += M.tela; }
+    else linhas.push([`Tela: ${fmtMin(r.telaMin)}, meta era ${fmtMin(meta)}`, 0]);
+  }
+  if (r.regraCel && r.regraCel.cumpriu) { linhas.push(['Regra do celular cumprida', M.regra]); moedas += M.regra; }
+  const evit = Math.max(0, cfg.baseline - f), eco = evit * cfg.precoMaco / 20;
+  e.stats.evitados += evit; e.stats.economia += eco;
+  if (dentro) {
+    e.seq++; e.stats.diasDentro++; if (e.seq > e.recorde) e.recorde = e.seq;
+    if (e.seq % 7 === 0) { linhas.push([`${e.seq} dias seguidos no limite`, M.seq7]); moedas += M.seq7; }
+  } else e.seq = 0;
+  r.fechado = true; r.resultado = { dentro, moedas, limiteFinal, evit, eco };
+  addMoedas(moedas); checarConquistas();
+  return { linhas, dentro, moedas, eco, evit };
+}
+
+function avaliarCiclos() {
+  const e = S.estado, ev = [], t = hoje(); if (!e.ciclo.inicio) return ev;
+  let guarda = 0;
+  while (diffDays(e.ciclo.inicio, t) >= 7 && guarda++ < 80) {
+    const ini = e.ciclo.inicio, fim = addDays(ini, 6);
+    e.ciclo.inicio = addDays(ini, 7);
+    const ds = Object.values(S.dias).filter(d => d.fechado && d.data >= ini && d.data <= fim);
+    if (!ds.length) continue;
+    const dentro = ds.filter(d => d.resultado && d.resultado.dentro).length, fora = ds.length - dentro;
+    const telaOk = ds.filter(d => d.telaMin != null && d.telaMin <= (d.telaMeta ?? e.tela.meta)).length;
+    const item = { ini, fim, dentro, fora, total: ds.length, tipo: 'neutro' };
+    if (dentro >= 5 && e.deck.teto > 0) {
+      const vals = []; for (let i = 0; i < e.config.ritmo && e.deck.teto - i > 0; i++) vals.push(e.deck.teto - i);
+      item.antes = e.deck.teto; e.deck.teto = Math.max(0, e.deck.teto - e.config.ritmo); item.depois = e.deck.teto;
+      vals.forEach(v => e.deck.cinzas.push({ valor: v, data: t }));
+      e.stats.queimas++; addMoedas(M.queima); item.tipo = 'queima'; item.valores = vals;
+    } else if (fora >= 4 && e.deck.teto < e.deck.tetoInicial) {
+      e.deck.teto++; item.tipo = 'volta'; item.depois = e.deck.teto;
+      const i = e.deck.cinzas.map(c => c.valor).lastIndexOf(e.deck.teto); if (i >= 0) e.deck.cinzas.splice(i, 1);
+    }
+    if (telaOk >= 4) { const antes = e.tela.meta; e.tela.meta = Math.max(60, e.tela.meta - 15); if (e.tela.meta < antes) item.tela = e.tela.meta; }
+    e.ciclo.historico.push({ ini, dentro, fora, tipo: item.tipo });
+    ev.push(item);
+  }
+  checarConquistas(); saveEstado();
+  return ev;
+}
+
+function cicloInfo() {
+  const e = S.estado, ini = e.ciclo.inicio || hoje(), t = hoje(); const dias = []; let dentro = 0, fora = 0;
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(ini, i), d = S.dias[k]; let st = 'futuro';
+    if (d && d.fechado) { st = d.resultado && d.resultado.dentro ? 'ok' : 'fora'; st === 'ok' ? dentro++ : fora++; }
+    else if (d) st = 'aberto'; else if (k < t) st = 'vazio';
+    dias.push({ k, st });
+  }
+  return { ini, dias, dentro, fora, faltam: Math.max(0, 5 - dentro) };
+}
+
+function ritmoInfo(r) {
+  const cfg = S.estado.config; const ref = r.tipo === 'rei' ? r.mediaRef : limiteVigente(r);
+  if (!ref) return { texto: r.fumados ? 'Dia zero escapou, sem drama' : 'Dia zero: nenhum até agora', alto: r.fumados > 0 };
+  const ms = cfg.horasAcordado * 3600e3, el = Date.now() - r.sorteadoEm;
+  const esperado = Math.ceil(ref * Math.min(1, Math.max(0, el) / ms));
+  const intervalo = Math.round(cfg.horasAcordado * 60 / ref);
+  const alto = r.fumados > Math.max(1, esperado);
+  return { texto: alto ? `Acima do ritmo. Segura um pouco` : `No ritmo: 1 a cada ${fmtMin(intervalo)}`, alto };
+}
+
+/* ---------- cartas em HTML ---------- */
+const COROA = '<svg class="c-svg" viewBox="0 0 48 38" aria-hidden="true"><path d="M5 30 3 8l11 10L24 2l10 16 11-10-2 22z" fill="currentColor"/><rect x="5" y="32" width="38" height="5" rx="1.5" fill="currentColor"/></svg>';
+const ESTRELA = '<svg class="c-svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6.2 13.6L45 18.3 34 28.5l3 14.7L24 35.8 11 43.2l3-14.7L3 18.3l14.8-1.7z" fill="currentColor"/></svg>';
+function cartaHTML(id, centro, cls = '') {
+  const c = parseCard(id), red = c.suit ? SUITS[c.suit].red : false;
+  const idx = c.tipo === 'coringa' ? '★' : c.rank, s = c.suit ? SUITS[c.suit].s + '︎' : '';
+  return `<div class="carta ${red ? 'vermelha' : ''} ${c.tipo === 'coringa' ? 'coringa' : ''} ${cls}" role="img" aria-label="${descCarta(id)}"><div class="c-canto tl"><span>${idx}</span><span>${s}</span></div><div class="c-centro">${centro}</div><div class="c-canto br"><span>${idx}</span><span>${s}</span></div></div>`;
+}
+function miniHTML(id) {
+  const c = parseCard(id), red = c.suit ? SUITS[c.suit].red : false;
+  return `<span class="mini ${red ? 'vermelha' : ''} ${c.tipo === 'coringa' ? 'coringa' : ''}" role="img" aria-label="${descCarta(id)}"><span>${c.tipo === 'coringa' ? '★' : c.rank}</span><span>${c.suit ? SUITS[c.suit].s + '︎' : ''}</span></span>`;
+}
+function centroDe(r) {
+  switch (r.tipo) {
+    case 'num': return `<div class="c-val">${r.limiteBase}</div><div class="c-sub">cigarros</div>`;
+    case 'valete': return `<div class="c-fig">J</div><div class="c-sub">ontem − 1</div><div class="c-mini">${r.limiteBase}</div>`;
+    case 'dama': return `<div class="c-fig">Q</div><div class="c-sub">${r.desafio ? 'desafio' : 'vale o Ás'}</div><div class="c-mini">${r.desafio ? r.desafio.valor : r.limiteBase}</div>`;
+    case 'rei': return `${COROA}<div class="c-sub">dia livre</div>`;
+    default: return `${ESTRELA}<div class="c-sub">dia zero?</div>`;
+  }
+}
+const VERSO = '<div class="carta verso"></div>';
+function explicaCarta(r) {
+  const d = r.desafio;
+  switch (r.tipo) {
+    case 'num': return `Hoje valem até <b>${r.limiteBase}</b> cigarros. Cada um que sobrar no fim do dia vira ${M.sobra} moedas.`;
+    case 'valete': return `Valete: o limite de ontem menos 1. Hoje valem até <b>${r.limiteBase}</b>.`;
+    case 'dama': return d ? `Dama: desafio de <b>${d.valor}</b> cigarros, metade da média do baralho. Se aceitar e não der, vale o Ás (${r.limiteBase}) e você não perde nada. Cumprindo: +${M.dama} moedas.` : `Dama: hoje vale o mesmo que o Ás, ${r.limiteBase}.`;
+    case 'rei': return `O Rei saiu. Hoje é livre de verdade e não quebra sua sequência. Se mesmo assim ficar abaixo de <b>${r.mediaRef}</b>, você ganha o Rei domado: +${M.rei} moedas.`;
+    default: return d ? `Coringa: topa um dia zero? Se aceitar e escorregar, vale o Ás (${r.limiteBase}) sem perder nada. Cumprindo: +${M.coringa} moedas.` : `Coringa: hoje é dia zero.`;
+  }
+}
+function textoLimite(r) {
+  if (r.tipo === 'rei') return 'Dia livre (Rei)';
+  const d = r.desafio;
+  if (d && d.aceito) return `Desafio de ${d.valor}, ou ${r.limiteBase} se não desse`;
+  return `Limite: ${r.limiteBase}`;
+}
+
+/* ---------- telas ---------- */
+const view = $('#view');
+function render() {
+  if (!S.carregado) { view.innerHTML = `<div class="carregando"><div class="pilha">${VERSO.repeat(3)}</div><p id="loadMsg" class="sub">Abrindo seu baralho…</p></div>`; return; }
+  const e = S.estado;
+  $('#coinVal').textContent = int(e.moedas);
+  $('#tabs').hidden = !e.setup;
+  if (!e.setup) { view.innerHTML = boasVindasHTML(); atualizarPreview(); return; }
+  S.ultimoPrecisa = precisaSortear();
+  document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const fn = { hoje: hojeHTML, baralho: baralhoHTML, loja: lojaHTML, historico: historicoHTML, ajustes: ajustesHTML }[S.tab] || hojeHTML;
+  view.innerHTML = fn();
+  if (S.pulsa) { S.pulsa = false; const n = $('.placar-num'); if (n) { n.classList.add('pulsa'); } }
+}
+
+function boasVindasHTML() {
+  const c = S.estado.config;
+  return `
+  <section class="mesa">
+    <div class="leque">${cartaHTML('AH', '<div class="c-val">?</div>')}${cartaHTML('7S', '<div class="c-val">?</div>')}${cartaHTML('KH', COROA)}</div>
+    <h1>Vamos montar seu baralho</h1>
+    <p class="placar-txt">Todo dia, quando acordar, você tira uma carta. Ela diz quantos cigarros valem naquele dia. Quando a semana vai bem, a carta mais alta vira cinza e o baralho fica mais leve, até sobrar só zero.</p>
+  </section>
+  <form class="bloco" id="formBoas">
+    <div class="form-grid">
+      <div class="campo"><label class="rotulo" for="onbBase">Cigarros por dia</label><input id="onbBase" type="number" inputmode="numeric" min="1" max="80" value="${c.baseline}"></div>
+      <div class="campo"><label class="rotulo" for="onbPreco">Preço do maço (R$)</label><input id="onbPreco" inputmode="decimal" value="${c.precoMaco.toFixed(2).replace('.', ',')}"></div>
+      <div class="campo inteiro"><label class="rotulo" for="onbTela">Tempo de tela por dia (horas)</label><input id="onbTela" type="number" inputmode="decimal" min="0.5" max="20" step="0.5" value="${c.telaBase / 60}"><p class="sub">Veja em Bem-estar digital (Android) ou Tempo de Uso (iPhone).</p></div>
+      <fieldset class="campo inteiro" style="border:0;padding:0;margin:0"><legend class="rotulo" style="margin-bottom:6px">Ritmo da queima</legend>
+        <div class="ritmos">
+          <label class="ritmo-op"><input type="radio" name="onbRitmo" value="1" checked><span><b>Leve</b><small>Cada semana boa tira 1 cigarro do dia. Bom para fase de estresse.</small></span></label>
+          <label class="ritmo-op"><input type="radio" name="onbRitmo" value="2"><span><b>Médio</b><small>Cada semana boa tira 2.</small></span></label>
+          <label class="ritmo-op"><input type="radio" name="onbRitmo" value="3"><span><b>Forte</b><small>Cada semana boa tira 3.</small></span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="campo"><span class="rotulo">Seu baralho começa assim</span><div class="preview-vals" id="prevVals"></div><p class="sub" id="prevTxt"></p></div>
+    <dl class="regras">
+      <dt>A–10</dt><dd>O número de cigarros do dia.</dd>
+      <dt>J</dt><dd>Valete: o limite de ontem menos 1.</dd>
+      <dt>Q</dt><dd>Dama: desafio de metade da média. Opcional e sem castigo.</dd>
+      <dt>K</dt><dd>Rei (só um): dia livre. Ficando abaixo da média, vira Rei domado.</dd>
+      <dt>★</dt><dd>Coringa: desafio do dia zero. Opcional e sem castigo.</dd>
+    </dl>
+    <button class="btn btn-ouro grande" type="submit">Montar meu baralho</button>
+  </form>`;
+}
+function atualizarPreview() {
+  const b = clampInt($('#onbBase')?.value, 1, 80, 40); const teto = Math.max(1, b - 2);
+  const box = $('#prevVals'); if (!box) return;
+  box.innerHTML = RANKS.map(r => `<span>${r === 'A' ? 'Ás' : r} = ${valorCarta(r, teto)}</span>`).join('');
+  const md = mediaBaralho(teto);
+  $('#prevTxt').textContent = `Média de ${md.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por dia, uns ${Math.round(b - md)} a menos que hoje logo de cara.`;
+}
+
+function hojeHTML() {
+  const e = S.estado, r = rec();
+  if (precisaSortear() || !r) {
+    const pend = r && !r.fechado;
+    return `<section class="mesa">
+      <div class="mesa-topo"><span class="mesa-data">${dataLonga(new Date())}</span><span class="rotulo claro">${e.deck.monte.length || 50} cartas no monte</span></div>
+      <div class="mesa-espera">
+        <div class="pilha">${VERSO.repeat(3)}</div>
+        <div class="espera-txt">
+          <h2>Bom dia. Hora de tirar a carta de hoje.</h2>
+          <p class="placar-txt">${pend ? 'Antes a gente fecha o dia de ontem. Leva menos de um minuto.' : 'Embaralha, tira, e o dia começa.'}</p>
+          <button class="btn btn-ouro" data-act="ritual">Começar o dia</button>
+        </div>
+      </div>
+    </section>${resumoHTML()}`;
+  }
+  const isRei = r.tipo === 'rei', f = r.fumados, lim = limiteVigente(r), ref = isRei ? r.mediaRef : lim, d = r.desafio;
+  let placar;
+  if (isRei) placar = `<div class="placar-num num">${f}</div><div class="placar-txt">Dia do Rei: livre. Abaixo de ${r.mediaRef} vira Rei domado.</div>`;
+  else { const rest = lim - f; placar = `<div class="placar-num num">${f}<small>/ ${lim}</small></div><div class="placar-txt">${rest > 0 ? `Restam ${rest}.` : rest === 0 ? 'Chegou no limite de hoje.' : `Passou ${-rest} do limite.`}</div>`; }
+  let notaDesafio = '';
+  if (d && d.aceito) notaDesafio = f <= d.valor ? `<p class="placar-txt">Desafio ${d.tipo === 'dama' ? 'da Dama' : 'do Coringa'} valendo. Se passar, o limite vira ${r.limiteBase}.</p>` : `<p class="placar-txt">Desafio encerrado. Valendo o Ás: ${r.limiteBase}.</p>`;
+  const escolha = d && d.aceito == null ? `<div class="escolha"><p>${explicaCarta(r)}</p><div class="mesa-acoes"><button class="btn btn-ouro" data-act="desafio" data-v="1">Topo o desafio</button><button class="btn btn-carta" data-act="desafio" data-v="0">Hoje não</button></div></div>` : '';
+  const total = Math.max(ref || 0, f);
+  let pips = ''; for (let i = 0; i < total; i++) pips += `<i class="pip ${i < f ? (ref != null && i >= ref ? 'over' : 'on') : ''}"></i>`;
+  const ri = ritmoInfo(r); const ult = r.horarios.length ? r.horarios[r.horarios.length - 1] : null;
+  return `<section class="mesa">
+    <div class="mesa-topo"><span class="mesa-data">${dataLonga(parseKey(r.data))}</span><span class="rotulo claro">${descCarta(r.carta)}</span></div>
+    <div class="mesa-grid">
+      ${cartaHTML(r.carta, centroDe(r), 'carta-hoje')}
+      <div class="placar">
+        <span class="rotulo claro">Fumados</span>
+        ${placar}
+        <span id="seloRitmo" class="selo ${ri.alto ? 'alto' : ''}">${ri.texto}</span>
+        <span id="ultimo" class="placar-txt" data-ts="${ult || ''}">${ult ? 'Último: ' + tempoDesde(ult) : 'Nenhum ainda hoje'}</span>
+      </div>
+    </div>
+    ${notaDesafio}
+    ${total ? `<div class="pips" aria-hidden="true">${pips}</div>` : ''}
+    ${escolha}
+    <div class="mesa-acoes">
+      <button class="btn btn-carta" data-act="acendi">Acendi um</button>
+      <button class="btn btn-ouro" data-act="vontade">Tive vontade e vou segurar</button>
+    </div>
+    <div class="mesa-rodape">
+      <span class="placar-txt">${r.vontades ? `${r.vontades} ${r.vontades === 1 ? 'vontade vencida' : 'vontades vencidas'} hoje` : 'Cada vontade vencida vale ' + M.vontade + ' moedas'}</span>
+      ${f ? '<button class="link" data-act="desfazer">Desfazer o último</button>' : ''}
+    </div>
+  </section>
+  ${missaoHTML(r)}
+  ${celularHTML(r)}
+  ${resumoHTML()}`;
+}
+function missaoHTML(r) {
+  const m = MISSOES.find(x => x.id === r.missao.id) || MISSOES[0], st = r.missao.status;
+  return `<section class="bloco">
+    <div class="bloco-topo"><span class="rotulo">Missão de movimento</span>${st !== 'pendente' ? `<span class="pill ok">${st === 'completa' ? 'Completa' : 'Mínima feita'}</span>` : ''}</div>
+    <h3>${m.t}</h3>
+    <p class="sub">Versão mínima, que já conta: ${m.min}.</p>
+    ${st !== 'completa' ? `<div class="linha-btns">
+      ${st === 'pendente' ? `<button class="btn btn-linha" data-act="mis-min">Fiz a mínima <span class="ganho">+${M.missaoMin}</span></button>` : ''}
+      <button class="btn btn-feltro" data-act="mis-full">Fiz completa <span class="ganho">+${st === 'minima' ? M.missaoFull - M.missaoMin : M.missaoFull}</span></button>
+    </div>` : ''}
+    ${st === 'pendente' && !r.missao.trocou ? '<button class="link" data-act="mis-trocar">Trocar a missão (uma vez por dia)</button>' : ''}
+  </section>`;
+}
+function celularHTML(r) {
+  const g = REGRAS_CEL.find(x => x.id === (r.regraCel && r.regraCel.id)) || REGRAS_CEL[0];
+  return `<section class="bloco">
+    <div class="bloco-topo"><span class="rotulo">Celular hoje</span><span class="pill">Meta: até ${fmtMin(r.telaMeta)} de tela</span></div>
+    <h3>${g.t}</h3>
+    <p class="sub">Amanhã cedo, no ritual, você conta se cumpriu e quanto tempo de tela deu.</p>
+  </section>`;
+}
+function resumoHTML() {
+  const e = S.estado, ci = cicloInfo();
+  return `<section class="resumo">
+    <div class="stat"><span class="rotulo">No bolso</span><b class="num">${brl(e.stats.economia)}</b></div>
+    <div class="stat"><span class="rotulo">Sequência</span><b class="num">${e.seq} ${e.seq === 1 ? 'dia' : 'dias'}</b></div>
+    <div class="stat"><span class="rotulo">Semana</span><b class="num">${Math.min(ci.dentro, 5)} de 5</b></div>
+  </section>`;
+}
+
+function baralhoHTML() {
+  const e = S.estado, teto = e.deck.teto, ci = cicloInfo();
+  const suits = ['H', 'C', 'D', 'S'];
+  const vals = RANKS.map((r, i) => cartaHTML(r + suits[i % 4], `<div class="c-val">${valorCarta(r, teto)}</div>`, 'carta-s')).join('');
+  const media = mediaBaralho(teto), as = valorCarta('A', teto);
+  const damaV = Math.min(Math.floor(media / 2), as);
+  const pct = e.deck.tetoInicial ? Math.round((e.deck.tetoInicial - teto) / e.deck.tetoInicial * 100) : 0;
+  const iniciais = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+  const semana = ci.dias.map(d => `<div><span>${iniciais[parseKey(d.k).getDay()]}</span><div class="bolinha ${d.st}" title="${dataCurta(d.k)}">${d.st === 'ok' ? '✓' : d.st === 'fora' ? '×' : ''}</div></div>`).join('');
+  const proxima = Array.from({ length: Math.min(e.config.ritmo, teto) }, (_, i) => teto - i).join(' e o ');
+  return `<section class="mesa">
+    <div class="mesa-topo"><h2>Seu baralho</h2><span class="rotulo claro">${e.deck.monte.length} de 50 no monte</span></div>
+    <div class="valores">${vals}</div>
+    <p class="placar-txt">Média de ${media.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} cigarros por dia. Ritmo ${RITMOS[e.config.ritmo].toLowerCase()}: cada semana boa queima ${e.config.ritmo === 1 ? '1 número' : e.config.ritmo + ' números'}.</p>
+    <div class="especiais">
+      <figure>${cartaHTML('JS', '<div class="c-fig">J</div>', 'carta-s')}<figcaption>Ontem − 1</figcaption></figure>
+      <figure>${cartaHTML('QD', '<div class="c-fig">Q</div>', 'carta-s')}<figcaption>Desafio ${damaV < as ? 'de ' + damaV : 'igual ao Ás'}</figcaption></figure>
+      <figure>${cartaHTML('KH', COROA, 'carta-s')}<figcaption>Livre</figcaption></figure>
+      <figure>${cartaHTML('X', ESTRELA, 'carta-s')}<figcaption>Dia zero?</figcaption></figure>
+    </div>
+  </section>
+  <section class="bloco">
+    <div class="bloco-topo"><h3>Semana atual</h3><span class="pill">${dataCurta(ci.ini)} a ${dataCurta(addDays(ci.ini, 6))}</span></div>
+    <div class="semana">${semana}</div>
+    <p class="sub">${teto <= 0 ? 'Seu baralho já está todo em zero.' : ci.faltam === 0 ? `Queima garantida: no fim da semana o ${proxima} viram cinza.` : `Faltam ${ci.faltam} ${ci.faltam === 1 ? 'dia' : 'dias'} dentro do limite para o ${proxima} virar cinza.`} Com 4 dias acima do limite, uma carta volta.</p>
+  </section>
+  <section class="bloco">
+    <div class="bloco-topo"><h3>Cinzas</h3><span class="pill">${e.deck.cinzas.length} queimadas</span></div>
+    ${e.deck.cinzas.length ? `<div class="cinzas">${e.deck.cinzas.slice().reverse().map(c => `<figure>${cartaHTML('10S', `<div class="c-val">${c.valor}</div>`, 'carta-s cinza')}<figcaption>${dataCurta(c.data)}</figcaption></figure>`).join('')}</div>` : '<p class="vazio">Nenhuma ainda. A primeira cai quando você fechar uma semana com 5 dias dentro do limite.</p>'}
+    <div class="trilho" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="trilho-in" style="width:${pct}%"></div></div>
+    <p class="sub">Do ${e.deck.tetoInicial} até o zero: ${pct}% do caminho.</p>
+  </section>
+  <section class="bloco">
+    <h3>Regras da mesa</h3>
+    <dl class="regras">
+      <dt>A–10</dt><dd>O número de cigarros do dia. O 10 vale ${teto} e o Ás vale ${as}.</dd>
+      <dt>J</dt><dd>Valete: o limite de ontem menos 1.</dd>
+      <dt>Q</dt><dd>Dama: desafio de metade da média. Aceitar e não cumprir não tira nada: vale o Ás.</dd>
+      <dt>K</dt><dd>Rei, só um no baralho: dia livre, sem quebrar a sequência. Abaixo de ${Math.round(media)}, vira Rei domado (+${M.rei}).</dd>
+      <dt>★</dt><dd>Coringa: dia zero opcional (+${M.coringa}). Escorregou, vale o Ás.</dd>
+      <dt>Monte</dt><dd>São 50 cartas sem reposição. Quando acabam, embaralho tudo de novo.</dd>
+    </dl>
+    <p class="sub">Quando quiser ir até o zero, o SUS tem um programa gratuito para parar de fumar em muitas UBS, com acompanhamento e adesivo de nicotina. O baralho funciona junto.</p>
+  </section>`;
+}
+
+function lojaHTML() {
+  const e = S.estado;
+  const ult = Object.values(S.dias).filter(d => d.fechado).sort((a, b) => a.data < b.data ? 1 : -1).slice(0, 7);
+  const proj = ult.length ? Math.max(0, e.config.baseline - ult.reduce((s, d) => s + d.fumados, 0) / ult.length) * e.config.precoMaco / 20 * 30 : null;
+  const premio = p => {
+    const conf = S.confirm === 'compra:' + p.id;
+    const acoes = conf ? `<button class="btn btn-ouro" data-act="loja-ok" data-id="${esc(p.id)}">Confirmar</button><button class="btn btn-linha" data-act="loja-cancel">Voltar</button>`
+      : e.moedas >= p.preco ? `<button class="btn btn-ouro" data-act="loja-resgatar" data-id="${esc(p.id)}">Resgatar</button>` : `<span class="falta">faltam ${int(p.preco - e.moedas)}</span>`;
+    return `<li class="premio"><div class="premio-info"><b>${esc(p.nome)}</b><span class="sub">${int(p.preco)} moedas${p.exemplo ? ' · exemplo, troque à vontade' : ''}</span></div><div class="premio-acoes">${acoes}${conf ? '' : `<button class="x pequeno" data-act="loja-remover" data-id="${esc(p.id)}" aria-label="Remover ${esc(p.nome)}">×</button>`}</div></li>`;
+  };
+  return `<section class="mesa">
+    <span class="rotulo claro">Seu saldo</span>
+    <div class="saldo"><span class="ficha grande"></span><b class="num">${int(e.moedas)}</b><span>moedas</span></div>
+    <p class="placar-txt">Ganhou ${int(e.ganhas)} no total. Um dia bom rende de 80 a 120.</p>
+  </section>
+  <section class="bloco">
+    <span class="rotulo">Dinheiro que ficou no bolso</span>
+    <div class="grande-num num">${brl(e.stats.economia)}</div>
+    <p class="sub">${proj != null ? `No ritmo da última semana, são uns ${brl(proj)} por mês. ` : ''}A conta compara com os ${e.config.baseline} cigarros por dia de antes, a ${brl(e.config.precoMaco)} o maço. Dá pra usar esse dinheiro nas recompensas.</p>
+  </section>
+  <section class="bloco">
+    <h2>Recompensas</h2>
+    <ul class="premios">${e.recompensas.map(premio).join('') || '<li class="vazio">Nenhuma recompensa ainda. Cadastre a primeira abaixo.</li>'}</ul>
+    <form id="formPremio" class="form-premio">
+      <div class="campo"><label class="rotulo" for="pNome">Nova recompensa</label><input id="pNome" maxlength="80" placeholder="Ex.: cinema no sábado" required></div>
+      <div class="campo"><label class="rotulo" for="pPreco">Moedas</label><input id="pPreco" type="number" inputmode="numeric" min="10" step="10" placeholder="500" required></div>
+      <button class="btn btn-prim" type="submit">Adicionar recompensa</button>
+    </form>
+  </section>
+  ${e.compras.length ? `<section class="bloco"><h3>Já resgatadas</h3><ul class="compras">${e.compras.slice().reverse().map(c => `<li><span>${esc(c.nome)}</span><span class="sub">${dataCurta(c.data)} · ${int(c.preco)}</span></li>`).join('')}</ul></section>` : ''}`;
+}
+
+function graficoHTML() {
+  const ks = Object.keys(S.dias).sort().slice(-14);
+  if (!ks.length) return '<p class="vazio">O gráfico aparece depois do primeiro dia.</p>';
+  const W = 340, H = 180, pl = 26, pr = 8, pt = 12, pb = 22, base = S.estado.config.baseline;
+  const max = Math.max(base, ...ks.map(k => S.dias[k].fumados), ...ks.map(k => limiteDe(S.dias[k]) || 0));
+  const ymax = Math.max(10, Math.ceil(max / 10) * 10);
+  const n = Math.max(7, ks.length), bw = (W - pl - pr) / n;
+  const y = v => pt + (H - pt - pb) * (1 - v / ymax);
+  let g = '';
+  [0, ymax / 2, ymax].forEach(v => { g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl - 5}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`; });
+  g += `<line x1="${pl}" x2="${W - pr}" y1="${y(base)}" y2="${y(base)}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"/><text x="${W - pr}" y="${y(base) - 4}" text-anchor="end">antes: ${base}</text>`;
+  ks.forEach((k, i) => {
+    const d = S.dias[k], x = pl + i * bw + bw * .18, w = bw * .64, lim = limiteDe(d);
+    const cor = !d.fechado ? 'var(--warn)' : d.resultado && d.resultado.dentro ? 'var(--ok)' : 'var(--bad)';
+    const h = Math.max(1.5, y(0) - y(d.fumados));
+    g += `<rect x="${x}" y="${y(0) - h}" width="${w}" height="${h}" rx="2" fill="${cor}"><title>${dataCurta(k)}: ${d.fumados}${lim != null ? ' de ' + lim : ''}</title></rect>`;
+    if (lim != null) g += `<line x1="${x - 2}" x2="${x + w + 2}" y1="${y(lim)}" y2="${y(lim)}" stroke="var(--fg)" stroke-width="2" stroke-linecap="round"/>`;
+    g += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${parseKey(k).getDate()}</text>`;
+  });
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cigarros por dia nos últimos ${ks.length} dias">${g}</svg>
+  <p class="sub">Barras: cigarros fumados. Traço: o limite da carta. Verde dentro, vermelho acima, âmbar é o dia em andamento.</p>`;
+}
+function historicoHTML() {
+  const e = S.estado, s = e.stats;
+  const ks = Object.keys(S.dias).sort().reverse().slice(0, 30);
+  const lista = ks.map(k => {
+    const d = S.dias[k], lim = limiteDe(d);
+    const st = !d.fechado ? ['aberto', 'em andamento'] : d.resultado && d.resultado.dentro ? ['ok', 'dentro'] : ['fora', 'acima'];
+    const extras = [d.humor ? 'humor: ' + HUMOR[d.humor - 1].t.toLowerCase() : '', d.telaMin != null ? 'tela ' + fmtMin(d.telaMin) : '', d.vontades ? d.vontades + (d.vontades === 1 ? ' vontade vencida' : ' vontades vencidas') : ''].filter(Boolean).join(' · ');
+    return `<li class="dia-l">${miniHTML(d.carta)}<div class="dia-f"><span class="dia-d">${dataCurta(k)}</span><b class="num">${d.fumados}${lim != null ? ' de ' + lim : ' (dia do Rei)'}</b>${extras ? `<small>${extras}</small>` : ''}</div><span class="pill ${st[0]}">${st[1]}</span></li>`;
+  }).join('');
+  return `<section class="resumo stats4">
+    <div class="stat"><span class="rotulo">No bolso</span><b class="num">${brl(s.economia)}</b></div>
+    <div class="stat"><span class="rotulo">Cigarros evitados</span><b class="num">${int(s.evitados)}</b></div>
+    <div class="stat"><span class="rotulo">Vontades vencidas</span><b class="num">${int(s.vontades)}</b></div>
+    <div class="stat"><span class="rotulo">Sequência · recorde</span><b class="num">${e.seq} · ${e.recorde}</b></div>
+  </section>
+  <section class="bloco"><h3>Últimos 14 dias</h3>${graficoHTML()}</section>
+  <section class="bloco"><h3>Dia a dia</h3>${lista ? `<ul class="dias-lista">${lista}</ul>` : '<p class="vazio">Ainda sem dias registrados.</p>'}</section>
+  <section class="bloco"><div class="bloco-topo"><h3>Conquistas</h3><span class="pill">${Object.keys(e.conquistas).length} de ${CONQ.length}</span></div>
+    <div class="conquistas">${CONQ.map(c => `<div class="conq ${e.conquistas[c.k] ? 'tem' : ''}"><b>${c.t}</b><span>${e.conquistas[c.k] ? 'Em ' + dataCurta(e.conquistas[c.k]) : c.d}</span></div>`).join('')}</div>
+  </section>`;
+}
+
+function ajustesHTML() {
+  const e = S.estado, c = e.config, mh = Math.floor(e.tela.meta / 60), mm = e.tela.meta % 60;
+  const onde = { conta: 'Salvo na sua conta Claude. Abra este mesmo link no celular e no computador e os dados aparecem nos dois.', local: 'Salvo só neste navegador. Se limpar os dados do navegador, o histórico some.', memoria: 'Não consegui salvar neste navegador. Os dados somem quando a página fechar.' }[Store.mode];
+  return `<form class="bloco" id="formAjustes">
+    <h2>Ajustes</h2>
+    <div class="form-grid">
+      <div class="campo"><label class="rotulo" for="cfgBase">Cigarros por dia antes</label><input id="cfgBase" type="number" inputmode="numeric" min="1" max="80" value="${c.baseline}"></div>
+      <div class="campo"><label class="rotulo" for="cfgPreco">Preço do maço (R$)</label><input id="cfgPreco" inputmode="decimal" value="${c.precoMaco.toFixed(2).replace('.', ',')}"></div>
+      <div class="campo"><label class="rotulo" for="cfgRitmo">Ritmo da queima</label><select id="cfgRitmo">${[1, 2, 3].map(v => `<option value="${v}" ${c.ritmo === v ? 'selected' : ''}>${RITMOS[v]} (−${v}/semana)</option>`).join('')}</select></div>
+      <div class="campo"><label class="rotulo" for="cfgHoras">Horas acordado por dia</label><input id="cfgHoras" type="number" inputmode="numeric" min="8" max="22" value="${c.horasAcordado}"></div>
+      <div class="campo inteiro"><span class="rotulo">Meta de tela atual</span><div class="tela-in"><input id="cfgTelaH" type="number" inputmode="numeric" min="0" max="20" value="${mh}" aria-label="Horas"><span>h</span><input id="cfgTelaM" type="number" inputmode="numeric" min="0" max="59" value="${mm}" aria-label="Minutos"><span>min</span></div><p class="sub">A meta cai 15 minutos a cada semana com 4 dias dentro dela.</p></div>
+      <div class="campo inteiro"><label class="rotulo" for="cfgTeto">Valor do 10 no baralho</label><input id="cfgTeto" type="number" inputmode="numeric" min="0" max="80" value="${e.deck.teto}"><p class="sub">Se o baralho ficou pesado ou leve demais, ajuste aqui. O Ás vale sempre 9 a menos.</p></div>
+    </div>
+    <p class="sub">Atualize o preço do maço sempre que subir: a economia é calculada com ele.</p>
+    <button class="btn btn-prim grande" type="submit">Salvar ajustes</button>
+  </form>
+  <section class="bloco"><h3>Onde ficam seus dados</h3><p class="sub">${onde}</p></section>
+  <section class="bloco perigo"><h3>Recomeçar do zero</h3><p class="sub">Apaga o baralho, o histórico, as moedas e as conquistas. Não dá para desfazer.</p>
+    ${S.confirm === 'reset' ? '<div class="linha-btns"><button class="btn btn-linha" data-act="reset-cancel">Cancelar</button><button class="btn btn-prim" data-act="reset-ok">Apagar tudo</button></div>' : '<button class="btn btn-linha" data-act="reset">Apagar tudo e recomeçar</button>'}
+  </section>`;
+}
+
+/* ---------- sobreposições ---------- */
+const overlay = $('#overlay');
+let vTimer = null;
+function abrirOverlay(html, tipo = 'cheio') {
+  overlay.className = 'overlay' + (tipo === 'dialogo' ? ' dialogo' : '');
+  overlay.innerHTML = html; overlay.hidden = false; document.body.style.overflow = 'hidden';
+  const h = overlay.querySelector('h1,h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+}
+function fecharOverlay() { overlay.hidden = true; overlay.innerHTML = ''; document.body.style.overflow = ''; clearInterval(vTimer); vTimer = null; S.vontade = null; }
+
+function iniciarRitual() {
+  const r = rec();
+  S.ritual = { passo: null, eventos: [], resultado: null, humor: null, ajuste: null, fechou: false, sorteado: false, animar: false, reemb: false };
+  if (r && !r.fechado) { S.ritual.passo = 'fechar'; S.ritual.ajuste = { fumados: r.fumados, regraOk: null }; }
+  else posFechar();
+  renderRitual();
+}
+function posFechar() { const ev = avaliarCiclos(); if (ev.length) { S.ritual.eventos = ev; S.ritual.passo = 'semana'; } else S.ritual.passo = 'humor'; }
+function renderRitual() {
+  abrirOverlay(ritualHTML());
+  const R = S.ritual;
+  if (R.passo === 'sortear' && R.animar) { R.animar = false; const fl = overlay.querySelector('.flip'); requestAnimationFrame(() => setTimeout(() => fl && fl.classList.add('virada'), 80)); }
+  if (R.passo === 'semana') overlay.querySelectorAll('.queima-palco').forEach(p => { for (let i = 0; i < 14; i++) { const b = document.createElement('span'); b.className = 'brasa'; b.style.left = (20 + Math.random() * 60) + '%'; b.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); b.style.animationDelay = (.9 + Math.random() * 1.2) + 's'; p.appendChild(b); } });
+}
+function ritualHTML() {
+  const R = S.ritual, e = S.estado, ordem = ['fechar', 'semana', 'humor', 'sortear', 'missao'];
+  const idx = ordem.indexOf(R.passo);
+  const topo = `<div class="rit-topo"><div class="passos" aria-hidden="true">${ordem.map((p, i) => `<i class="${i <= idx ? 'feito' : ''}"></i>`).join('')}</div><button class="x" data-act="rit-sair" aria-label="Fechar o ritual">×</button></div>`;
+  let corpo = '';
+  if (R.passo === 'fechar') {
+    const r = rec();
+    if (!R.fechou) {
+      const ontem = addDays(hoje(), -1);
+      const titulo = r.data === ontem ? 'Fechar o dia de ontem' : `Fechar o dia ${dataCurta(r.data)}`;
+      const g = REGRAS_CEL.find(x => x.id === (r.regraCel && r.regraCel.id));
+      corpo = `<h1>${titulo}</h1>
+      <div class="rit-carta">${miniHTML(r.carta)}<div><b>${descCarta(r.carta)}</b><div class="sub">${textoLimite(r)}</div></div></div>
+      <div class="campo"><span class="rotulo">Cigarros fumados</span>
+        <div class="stepper"><button class="btn btn-linha" data-act="aj-menos" aria-label="Menos um">−</button><output id="ajFum" class="num" aria-live="polite">${R.ajuste.fumados}</output><button class="btn btn-linha" data-act="aj-mais" aria-label="Mais um">+</button></div>
+        <p class="sub">Se esqueceu de marcar algum, ajuste aqui. Sem julgamento.</p></div>
+      <div class="campo"><span class="rotulo">Tempo de tela</span>
+        <div class="tela-in"><input id="telaH" type="number" inputmode="numeric" min="0" max="24" placeholder="0" aria-label="Horas de tela"><span>h</span><input id="telaM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" aria-label="Minutos de tela"><span>min</span></div>
+        <p class="sub">A meta era ${fmtMin(r.telaMeta)}. Deixe em branco se não souber.</p></div>
+      ${g ? `<div class="campo"><span class="rotulo">Regra do celular</span><p>${g.t}</p><div class="seg" role="group" aria-label="Cumpriu a regra?"><button class="seg-b" data-act="aj-regra" data-v="1" aria-pressed="false">Cumpri</button><button class="seg-b" data-act="aj-regra" data-v="0" aria-pressed="false">Não deu</button></div></div>` : ''}
+      <button class="btn btn-ouro grande" data-act="rit-fechar">Fechar o dia</button>`;
+    } else {
+      const res = R.resultado;
+      corpo = `<h1>${res.dentro ? 'Dia fechado dentro do limite' : 'Dia fechado'}</h1>
+      <ul class="extrato">${res.linhas.map(([t, m]) => `<li><span>${esc(t)}</span><b class="num">${m ? '+' + m : ''}</b></li>`).join('')}</ul>
+      <div class="extrato-total"><span>Moedas</span><b class="num">+${res.moedas}</b></div>
+      <p class="sub">${res.evit > 0 ? `Foram ${res.evit} cigarros a menos que os ${e.config.baseline} de antes: ${brl(res.eco)} que ficaram no bolso.` : 'Foi um dia pesado. Hoje é uma carta nova.'}</p>
+      <button class="btn btn-ouro grande" data-act="rit-cont">Continuar</button>`;
+    }
+  } else if (R.passo === 'semana') {
+    corpo = `<h1>Semana fechada</h1>` + R.eventos.map(ev => {
+      const cab = `<p class="sub">${dataCurta(ev.ini)} a ${dataCurta(ev.fim)}: ${ev.dentro} de ${ev.total} ${ev.total === 1 ? 'dia registrado' : 'dias registrados'} dentro do limite.</p>`;
+      const tela = ev.tela ? `<p class="aviso">Sua meta de tela caiu para ${fmtMin(ev.tela)}.</p>` : '';
+      if (ev.tipo === 'queima') {
+        const ranks = ['10', '9', '8'];
+        return `${cab}<div class="queima-palco">${ev.valores.map((v, i) => cartaHTML(ranks[i] + 'H', `<div class="c-val">${v}</div><div class="c-sub">cigarros</div>`, 'queimando')).join('')}</div>
+        <div class="depois"><h2>${ev.valores.length === 1 ? 'O ' + ev.valores[0] + ' virou cinza.' : 'O ' + ev.valores.join(' e o ') + ' viraram cinza.'}</h2>
+        <p>${ev.depois > 0 ? `Agora o 10 vale ${ev.depois} e o Ás vale ${valorCarta('A', ev.depois)}.` : 'Seu baralho agora só tem zeros. Você chegou lá.'} <b>+${M.queima} moedas.</b></p></div>${tela}`;
+      }
+      if (ev.tipo === 'volta') return `${cab}<h2>Uma carta voltou</h2><p>Foram ${ev.fora} dias acima do limite, então o 10 volta a valer ${ev.depois}. Ajuste de rota, sem drama.</p>${tela}`;
+      return `${cab}<h2>${ev.dentro >= 5 ? 'Baralho já está no zero' : `Faltou ${5 - ev.dentro} ${5 - ev.dentro === 1 ? 'dia' : 'dias'} para queimar uma carta`}</h2><p>Semana nova, chance nova.</p>${tela}`;
+    }).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">') + `<button class="btn btn-ouro grande" data-act="rit-cont2">Continuar</button>`;
+  } else if (R.passo === 'humor') {
+    corpo = `<h1>Como você acordou?</h1><p class="sub">Com o tempo, dá pra ver como o estresse mexe com a vontade de fumar.</p>
+    <div class="humor">${HUMOR.map(h => `<button class="humor-b" data-act="rit-humor" data-v="${h.v}"><span class="humor-n">${h.v}</span>${h.t}</button>`).join('')}</div>
+    <button class="link" data-act="rit-humor" data-v="">Pular</button>`;
+  } else if (R.passo === 'sortear') {
+    if (!R.sorteado) {
+      corpo = `<h1>Hora da carta</h1><p class="sub">${e.deck.monte.length || 50} cartas no monte. O 10 vale ${e.deck.teto} e o Ás vale ${valorCarta('A', e.deck.teto)}.</p>
+      <div class="palco"><div class="pilha" id="pilhaR" style="--w:150px">${VERSO.repeat(3)}</div></div>
+      <button class="btn btn-ouro grande" data-act="rit-sortear">Embaralhar e tirar</button>`;
+    } else {
+      const r = rec(), d = r.desafio, rv = R.animar ? 'revela' : '';
+      corpo = `<h1 class="${rv}">${descCarta(r.carta)}</h1>
+      ${R.reemb ? '<p class="aviso">O monte tinha acabado. Embaralhei as 50 cartas de novo.</p>' : ''}
+      <div class="palco"><div class="flip ${R.animarFeito ? 'virada' : ''}"><div class="flip-in"><div class="face">${VERSO}</div><div class="face frente">${cartaHTML(r.carta, centroDe(r))}</div></div></div></div>
+      <p class="explica ${rv}">${explicaCarta(r)}</p>
+      <div class="${rv}">${d && d.aceito == null ? `<div class="linha-btns"><button class="btn btn-ouro" data-act="rit-desafio" data-v="1">Topo o desafio</button><button class="btn btn-linha" data-act="rit-desafio" data-v="0">Hoje não</button></div>` : `<button class="btn btn-ouro grande" data-act="rit-missao">Continuar</button>`}</div>`;
+    }
+  } else if (R.passo === 'missao') {
+    const r = rec(), m = MISSOES.find(x => x.id === r.missao.id), g = REGRAS_CEL.find(x => x.id === r.regraCel.id);
+    corpo = `<h1>Missões de hoje</h1>
+    <div class="bloco"><span class="rotulo">Movimento</span><h3>${m.t}</h3><p class="sub">O mínimo que já conta: ${m.min}. Completa vale +${M.missaoFull}.</p></div>
+    <div class="bloco"><span class="rotulo">Celular</span><h3>${g.t}</h3><p class="sub">Meta de tela de hoje: até ${fmtMin(r.telaMeta)}.</p></div>
+    <button class="btn btn-ouro grande" data-act="rit-fim">Começar o dia</button>`;
+  }
+  return `<div class="ov-in">${topo}${corpo}</div>`;
+}
+
+function vontadeHTML() {
+  return `<div class="ov-in">
+    <div class="rit-topo"><span class="rotulo">A vontade chegou</span><button class="x" data-act="fechar-ov" aria-label="Fechar">×</button></div>
+    <h1>Segura comigo por 5 minutos</h1>
+    <p class="sub">A vontade sobe, bate no pico e desce. Respira junto com o círculo.</p>
+    <div class="respira"><div class="bola"></div><span id="vFase" class="fase">Inspira</span></div>
+    <div id="vTempo" class="v-tempo num">5:00</div>
+    <p id="vDica" class="dica">${DICAS[0]}</p>
+    <div class="col-btns"><button id="vPassou" class="btn btn-ouro" data-act="v-passou" disabled>Passou a vontade</button><button class="btn btn-linha" data-act="v-fumar">Não deu, vou fumar</button></div>
+  </div>`;
+}
+function abrirVontade() {
+  fecharOverlay(); S.vontade = { t0: Date.now() }; abrirOverlay(vontadeHTML());
+  vTimer = setInterval(() => {
+    const el = $('#vTempo'); if (!el || !S.vontade) { clearInterval(vTimer); return; }
+    const dt = (Date.now() - S.vontade.t0) / 1000, rest = Math.max(0, 300 - dt);
+    el.textContent = `${Math.floor(rest / 60)}:${pad(Math.floor(rest % 60))}`;
+    const c = dt % 12; $('#vFase').textContent = c < 4 ? 'Inspira' : c < 6 ? 'Segura' : 'Solta';
+    const dica = DICAS[Math.floor(dt / 30) % DICAS.length]; if ($('#vDica').textContent !== dica) $('#vDica').textContent = dica;
+    const b = $('#vPassou'); if (dt >= 60 && b.disabled) { b.disabled = false; b.innerHTML = `Passou a vontade <span class="ganho">+${M.vontade}</span>`; }
+    if (rest <= 0) venceuVontade();
+  }, 250);
+}
+function venceuVontade() {
+  clearInterval(vTimer); vTimer = null; S.vontade = null;
+  const r = rec(), e = S.estado; if (!r) { fecharOverlay(); return; }
+  r.vontades = (r.vontades || 0) + 1; e.stats.vontades++;
+  const ganhou = r.vontades <= M.vontadeCap; if (ganhou) addMoedas(M.vontade);
+  checarConquistas(); saveDia(r.data); saveEstado();
+  abrirOverlay(`<div class="ov-in" style="text-align:center;align-items:center;padding-top:15vh">
+    <div class="leque">${cartaHTML('AH', '<div class="c-val">✓</div>')}</div>
+    <h1>Vontade vencida</h1>
+    <p>${ganhou ? `+${M.vontade} moedas. ` : 'As moedas de vontade de hoje já bateram o teto, mas a vitória conta igual. '}Essa foi a ${r.vontades}ª de hoje.</p>
+    <button class="btn btn-ouro grande" data-act="fechar-ov">Voltar pra mesa</button></div>`);
+  render();
+}
+function modalLimite(tipo, r) {
+  const d = r.desafio;
+  const txt = tipo === 'desafio' ? `Esse cigarro encerra o desafio ${d.tipo === 'dama' ? 'da Dama' : 'do Coringa'} (${d.valor}). O limite volta para ${r.limiteBase}, sem perder nada.` : `Esse passa do limite de hoje (${r.limiteBase}). Que tal 5 minutos de respiração antes? Se depois ainda quiser, tudo bem.`;
+  abrirOverlay(`<div class="ov-in"><h2>Segura um pouquinho?</h2><p>${txt}</p><div class="col-btns"><button class="btn btn-ouro" data-act="vontade">Tentar 5 minutos</button><button class="btn btn-linha" data-act="acendi-forcar">Registrar mesmo assim</button><button class="link" data-act="fechar-ov">Cancelar</button></div></div>`, 'dialogo');
+}
+
+/* ---------- ações ---------- */
+function acendi(forcar) {
+  const r = rec(); if (!r) return;
+  if (!forcar) {
+    const d = r.desafio;
+    if (d && d.aceito && r.fumados + 1 > d.valor && r.fumados <= d.valor) return modalLimite('desafio', r);
+    if (r.tipo !== 'rei' && r.fumados + 1 > r.limiteBase) return modalLimite('limite', r);
+  }
+  r.fumados++; r.horarios.push(Date.now()); saveDia(r.data); S.pulsa = true; render();
+}
+const acts = {
+  tab(b) { S.tab = b.dataset.tab; S.confirm = null; render(); window.scrollTo({ top: 0 }); },
+  ritual() { iniciarRitual(); },
+  acendi() { acendi(false); },
+  'acendi-forcar'() { fecharOverlay(); acendi(true); },
+  desfazer() { const r = rec(); if (!r || !r.fumados) return; r.fumados--; r.horarios.pop(); saveDia(r.data); render(); toast('Último cigarro desfeito.'); },
+  vontade() { abrirVontade(); },
+  'v-passou'() { venceuVontade(); },
+  'v-fumar'() { fecharOverlay(); acendi(true); },
+  'fechar-ov'() { fecharOverlay(); render(); },
+  desafio(b) { const r = rec(); if (!r || !r.desafio) return; r.desafio.aceito = b.dataset.v === '1'; saveDia(r.data); render(); if (r.desafio.aceito) toast('Desafio aceito. Bora!', 'ouro'); },
+  'mis-min'() { const r = rec(); if (r.missao.status !== 'pendente') return; r.missao.status = 'minima'; S.estado.stats.missoes++; addMoedas(M.missaoMin); checarConquistas(); saveDia(r.data); saveEstado(); toast(`+${M.missaoMin} moedas. O mínimo também conta.`, 'ouro'); render(); },
+  'mis-full'() { const r = rec(); const st = r.missao.status; if (st === 'completa') return; const g = st === 'minima' ? M.missaoFull - M.missaoMin : M.missaoFull; if (st === 'pendente') S.estado.stats.missoes++; r.missao.status = 'completa'; addMoedas(g); checarConquistas(); saveDia(r.data); saveEstado(); toast(`+${g} moedas. Missão completa.`, 'ouro'); render(); },
+  'mis-trocar'() { const r = rec(); if (r.missao.trocou || r.missao.status !== 'pendente') return; r.missao.id = sortearDe(MISSOES, r.missao.id).id; r.missao.trocou = true; saveDia(r.data); render(); },
+  /* ritual */
+  'rit-sair'() { fecharOverlay(); S.ritual = null; render(); },
+  'aj-menos'() { const A = S.ritual.ajuste; A.fumados = Math.max(0, A.fumados - 1); $('#ajFum').textContent = A.fumados; },
+  'aj-mais'() { const A = S.ritual.ajuste; A.fumados = Math.min(200, A.fumados + 1); $('#ajFum').textContent = A.fumados; },
+  'aj-regra'(b) { S.ritual.ajuste.regraOk = b.dataset.v === '1'; b.parentNode.querySelectorAll('.seg-b').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); },
+  'rit-fechar'() {
+    const r = rec(), A = S.ritual.ajuste; const th = $('#telaH').value.trim(), tm = $('#telaM').value.trim();
+    const telaMin = th === '' && tm === '' ? null : clampInt(th, 0, 24, 0) * 60 + clampInt(tm, 0, 59, 0);
+    S.ritual.resultado = fecharDia(r, { fumados: A.fumados, telaMin, regraOk: A.regraOk }); S.ritual.fechou = true;
+    saveDia(r.data); saveEstado(); render(); renderRitual();
+  },
+  'rit-cont'() { posFechar(); renderRitual(); render(); },
+  'rit-cont2'() { S.ritual.passo = 'humor'; renderRitual(); },
+  'rit-humor'(b) { S.ritual.humor = b.dataset.v ? Number(b.dataset.v) : null; S.ritual.passo = 'sortear'; renderRitual(); },
+  'rit-sortear'(b) {
+    if (S.ritual.sorteado) return; b.disabled = true; const p = $('#pilhaR'); if (p) p.classList.add('embaralha');
+    const espera = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
+    setTimeout(() => {
+      const { reemb } = sortear(); const R = S.ritual;
+      R.sorteado = true; R.reemb = reemb; R.animar = !!espera; R.animarFeito = !espera;
+      renderRitual(); R.animarFeito = true; render();
+    }, espera);
+  },
+  'rit-desafio'(b) { const r = rec(); r.desafio.aceito = b.dataset.v === '1'; saveDia(r.data); S.ritual.passo = 'missao'; renderRitual(); render(); },
+  'rit-missao'() { S.ritual.passo = 'missao'; renderRitual(); },
+  'rit-fim'() { fecharOverlay(); S.ritual = null; S.tab = 'hoje'; render(); window.scrollTo({ top: 0 }); },
+  /* loja */
+  'loja-resgatar'(b) { S.confirm = 'compra:' + b.dataset.id; render(); },
+  'loja-cancel'() { S.confirm = null; render(); },
+  'loja-ok'(b) {
+    const e = S.estado, p = e.recompensas.find(x => x.id === b.dataset.id); S.confirm = null;
+    if (!p || e.moedas < p.preco) { render(); return; }
+    e.moedas -= p.preco; e.compras.push({ id: p.id, nome: p.nome, preco: p.preco, data: hoje() }); checarConquistas(); saveEstado(); render();
+    toast(`Liberado: ${p.nome}. Aproveita, você mereceu.`, 'ouro');
+  },
+  'loja-remover'(b) { const e = S.estado; e.recompensas = e.recompensas.filter(x => x.id !== b.dataset.id); saveEstado(); render(); },
+  /* ajustes */
+  reset() { S.confirm = 'reset'; render(); },
+  'reset-cancel'() { S.confirm = null; render(); },
+  async 'reset-ok'() {
+    S.confirm = null; Saver.limpar(); const ks = Object.keys(S.dias);
+    view.innerHTML = '<div class="carregando"><p class="sub">Apagando…</p></div>';
+    try { await Store.apagarTudo(ks); } catch (e) { console.warn(e); }
+    S.estado = estadoPadrao(); S.dias = {}; S.tab = 'hoje'; render(); toast('Tudo apagado. Baralho novo.');
+  },
+};
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const fn = acts[b.dataset.act]; if (fn) { ev.preventDefault(); fn(b, ev); }
+});
+document.addEventListener('submit', ev => {
+  const f = ev.target; ev.preventDefault();
+  if (f.id === 'formBoas') {
+    const e = S.estado; const b = clampInt($('#onbBase').value, 1, 80, 40); const p = parsePreco($('#onbPreco').value) || 16.5;
+    const th = parseFloat(String($('#onbTela').value).replace(',', '.')); const tela = Number.isFinite(th) && th > 0 ? Math.round(th * 60) : 300;
+    const ritmo = Number((f.querySelector('input[name="onbRitmo"]:checked') || {}).value || 1);
+    e.config = { ...e.config, baseline: b, precoMaco: p, ritmo, telaBase: tela };
+    e.deck.teto = e.deck.tetoInicial = Math.max(1, b - 2); e.deck.monte = shuffle(fullDeck()); e.deck.cinzas = [];
+    e.tela.meta = Math.max(60, tela - 30); e.setup = true; saveEstado(); render(); iniciarRitual();
+  } else if (f.id === 'formPremio') {
+    const nome = $('#pNome').value.trim(), preco = clampInt($('#pPreco').value, 10, 1000000, 0);
+    if (!nome || !preco) return;
+    S.estado.recompensas.push({ id: 'p' + Date.now().toString(36), nome, preco }); saveEstado(); render(); toast('Recompensa adicionada.');
+  } else if (f.id === 'formAjustes') {
+    const e = S.estado, c = e.config;
+    c.baseline = clampInt($('#cfgBase').value, 1, 80, c.baseline); c.precoMaco = parsePreco($('#cfgPreco').value) || c.precoMaco;
+    c.ritmo = clampInt($('#cfgRitmo').value, 1, 3, c.ritmo); c.horasAcordado = clampInt($('#cfgHoras').value, 8, 22, c.horasAcordado);
+    e.tela.meta = Math.max(30, clampInt($('#cfgTelaH').value, 0, 20, 0) * 60 + clampInt($('#cfgTelaM').value, 0, 59, 0));
+    const t = clampInt($('#cfgTeto').value, 0, 80, e.deck.teto); e.deck.teto = t; e.deck.tetoInicial = Math.max(e.deck.tetoInicial, t);
+    saveEstado(); render(); toast('Ajustes salvos.');
+  }
+});
+document.addEventListener('input', ev => { if (ev.target.id === 'onbBase') atualizarPreview(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !overlay.hidden) { if (S.ritual) acts['rit-sair'](); else acts['fechar-ov'](); } });
+
+function toast(msg, tipo = '') {
+  const t = document.createElement('div'); t.className = 'toast ' + tipo; t.textContent = msg; $('#toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('sai'); setTimeout(() => t.remove(), 400); }, 3200);
+}
+
+/* ---------- atualização ao vivo e sincronização ---------- */
+setInterval(() => {
+  if (!S.carregado || !S.estado.setup) return;
+  if (overlay.hidden && precisaSortear() !== S.ultimoPrecisa) { render(); return; }
+  if (S.tab !== 'hoje') return; const r = rec(); if (!r) return;
+  const u = $('#ultimo'); if (u && u.dataset.ts) u.textContent = 'Último: ' + tempoDesde(Number(u.dataset.ts));
+  const s = $('#seloRitmo'); if (s) { const ri = ritmoInfo(r); s.textContent = ri.texto; s.classList.toggle('alto', ri.alto); }
+}, 30000);
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !S.carregado) return;
+  if (Store.mode === 'conta' && Saver.ocioso() && overlay.hidden) {
+    try { const d = await Store.load(); if (Saver.ocioso() && overlay.hidden) { S.estado = migrar(d.estado); S.dias = d.dias || {}; } } catch (e) { }
+  }
+  if (overlay.hidden) render();
+});
+addEventListener('online', () => Saver.retryFalhas());
+
+async function boot() {
+  render();
+  const lento = setTimeout(() => { const m = $('#loadMsg'); if (m && !S.carregado) m.textContent = 'Seus dados estão demorando para chegar. Confira a internet, eu sigo tentando.'; }, 10000);
+  await Store.init();
+  let data;
+  try { data = await Store.load(); }
+  catch (e) { console.warn('carregar', e); Store.usarLocal(); data = await Store.load(); setTimeout(() => toast('Não consegui abrir os dados da sua conta. Salvando só neste navegador por enquanto.'), 400); }
+  clearTimeout(lento);
+  S.estado = migrar(data.estado); S.dias = data.dias || {}; S.carregado = true; render();
+}
+boot();
+</script>
+</body>
+</html>
